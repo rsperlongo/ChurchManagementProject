@@ -4,8 +4,6 @@ import {
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
 } from 'typeorm';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
@@ -57,15 +55,29 @@ export class User {
   // Session Management
   @ApiPropertyOptional({ example: 'refresh-token-hash' })
   @Exclude()
-  @Column({ name: 'refresh_token', type: 'varchar', length: 500, nullable: true })
-  refreshToken?: string;
+  @Column({
+    name: 'refresh_token',
+    type: 'varchar',
+    length: 500,
+    nullable: true,
+  })
+  refreshToken?: string | null;
 
   @ApiPropertyOptional({ example: '2024-01-15T10:30:00Z' })
-  @Column({ name: 'last_login_at', type: 'timestamp with time zone', nullable: true })
+  @Column({
+    name: 'last_login_at',
+    type: 'timestamp with time zone',
+    nullable: true,
+  })
   lastLoginAt?: Date;
 
   @ApiPropertyOptional({ example: '192.168.1.1' })
-  @Column({ name: 'last_login_ip', type: 'varchar', length: 45, nullable: true })
+  @Column({
+    name: 'last_login_ip',
+    type: 'varchar',
+    length: 45,
+    nullable: true,
+  })
   lastLoginIp?: string;
 
   // Password Reset
@@ -73,7 +85,11 @@ export class User {
   @Column({ name: 'reset_token', type: 'varchar', length: 255, nullable: true })
   resetToken?: string;
 
-  @Column({ name: 'reset_token_expires', type: 'timestamp with time zone', nullable: true })
+  @Column({
+    name: 'reset_token_expires',
+    type: 'timestamp with time zone',
+    nullable: true,
+  })
   resetTokenExpires?: Date;
 
   // Email Verification
@@ -81,7 +97,12 @@ export class User {
   @Column({ name: 'email_verified', type: 'boolean', default: false })
   emailVerified: boolean;
 
-  @Column({ name: 'verification_token', type: 'varchar', length: 255, nullable: true })
+  @Column({
+    name: 'verification_token',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
   verificationToken?: string;
 
   // Audit

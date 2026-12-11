@@ -2,15 +2,16 @@ import {
   Injectable,
   UnauthorizedException,
   ConflictException,
-  BadRequestException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
+import { Person } from '../core/entities/person.entity';
 import { User, UserStatus } from '../users/entities/user.entity';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { assertPersonIdIsValid } from './auth.rules';
 
 export interface JwtPayload {
   sub: string; // user id
@@ -32,6 +33,8 @@ export class AuthService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @InjectRepository(Person)
+    private readonly personRepository: Repository<Person>,
     private readonly jwtService: JwtService,
   ) {}
 
@@ -52,6 +55,13 @@ export class AuthService {
 
     if (existingEmail) {
       throw new ConflictException('Email already exists');
+    }
+
+    if (registerDto.personId) {
+      const person = await this.personRepository.findOne({
+        where: { id: registerDto.personId },
+      });
+      assertPersonIdIsValid(registerDto.personId, Boolean(person));
     }
 
     // Hash password
@@ -95,7 +105,10 @@ export class AuthService {
     }
 
     // Verify password
-    const isPasswordValid = await bcrypt.compare(loginDto.password, user.password);
+    const isPasswordValid = await bcrypt.compare(
+      loginDto.password,
+      user.password,
+    );
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
@@ -118,7 +131,10 @@ export class AuthService {
     };
   }
 
-  async refreshTokens(userId: string, refreshToken: string): Promise<AuthResponse> {
+  async refreshTokens(
+    userId: string,
+    refreshToken: string,
+  ): Promise<AuthResponse> {
     const user = await this.userRepository.findOne({ where: { id: userId } });
 
     if (!user || !user.refreshToken) {
@@ -126,7 +142,10 @@ export class AuthService {
     }
 
     // Verify refresh token
-    const refreshTokenMatches = await bcrypt.compare(refreshToken, user.refreshToken);
+    const refreshTokenMatches = await bcrypt.compare(
+      refreshToken,
+      user.refreshToken,
+    );
 
     if (!refreshTokenMatches) {
       throw new UnauthorizedException('Access denied');
@@ -145,7 +164,7 @@ export class AuthService {
   }
 
   async logout(userId: string): Promise<void> {
-    await this.userRepository.update(userId, { refreshToken: null as any });
+    await this.userRepository.update(userId, { refreshToken: null });
   }
 
   async validateUser(userId: string): Promise<User> {
@@ -190,13 +209,22 @@ export class AuthService {
     };
   }
 
-  private async updateRefreshToken(userId: string, refreshToken: string): Promise<void> {
+  private async updateRefreshToken(
+    userId: string,
+    refreshToken: string,
+  ): Promise<void> {
     const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
-    await this.userRepository.update(userId, { refreshToken: hashedRefreshToken });
+    await this.userRepository.update(userId, {
+      refreshToken: hashedRefreshToken,
+    });
   }
 
   private sanitizeUser(user: User): Partial<User> {
-    const { password, refreshToken, resetToken, verificationToken, ...sanitized } = user;
+    const sanitized: Partial<User> = { ...user };
+    delete sanitized.password;
+    delete sanitized.refreshToken;
+    delete sanitized.resetToken;
+    delete sanitized.verificationToken;
     return sanitized;
   }
 }

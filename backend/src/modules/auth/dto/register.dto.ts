@@ -17,19 +17,21 @@ export class RegisterDto {
   @MinLength(3)
   @MaxLength(100)
   @Matches(/^[a-zA-Z0-9._-]+$/, {
-    message: 'Username can only contain letters, numbers, dots, hyphens and underscores',
+    message:
+      'Username can only contain letters, numbers, dots, hyphens and underscores',
   })
-  username: string;
+  username!: string;
 
   @ApiProperty({ example: 'joao@email.com', description: 'Email address' })
   @IsEmail()
   @IsNotEmpty()
   @MaxLength(255)
-  email: string;
+  email!: string;
 
   @ApiProperty({
     example: 'SecureP@ss123',
-    description: 'Password (min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special)',
+    description:
+      'Password (min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special)',
   })
   @IsString()
   @IsNotEmpty()
@@ -39,11 +41,11 @@ export class RegisterDto {
     message:
       'Password must contain at least 1 uppercase, 1 lowercase, 1 number and 1 special character',
   })
-  password: string;
+  password!: string;
 
   @ApiPropertyOptional({
-    example: '123e4567-e89b-12d3-a456-426614174000',
-    description: 'Link to existing person in the system',
+    description:
+      'Optional link to an existing person. Omit this field if the account is not linked to a person.',
   })
   @IsOptional()
   @IsUUID()
