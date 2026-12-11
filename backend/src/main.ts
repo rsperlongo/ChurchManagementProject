@@ -26,10 +26,13 @@ async function bootstrap() {
   );
 
   // CORS
-  const corsConfig = configService.get('app.cors');
+  const corsConfig = configService.get<{
+    origin: string | string[];
+    credentials: boolean;
+  }>('app.cors');
   app.enableCors({
-    origin: corsConfig.origin,
-    credentials: corsConfig.credentials,
+    origin: corsConfig?.origin,
+    credentials: corsConfig?.credentials,
   });
 
   // Swagger Documentation
@@ -47,7 +50,8 @@ async function bootstrap() {
       .build();
 
     const document = SwaggerModule.createDocument(app, config);
-    const swaggerPath = configService.get<string>('app.swagger.path') || 'api/docs';
+    const swaggerPath =
+      configService.get<string>('app.swagger.path') || 'api/docs';
     SwaggerModule.setup(swaggerPath, app, document);
   }
 
@@ -71,4 +75,7 @@ Ready to handle requests!
   `);
 }
 
-bootstrap();
+void bootstrap().catch((error: unknown) => {
+  console.error('Failed to start the application', error);
+  process.exitCode = 1;
+});

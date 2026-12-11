@@ -4,7 +4,6 @@ import {
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
-  OneToMany,
 } from 'typeorm';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -46,7 +45,12 @@ export class Person {
   fullName: string;
 
   @ApiPropertyOptional({ example: 'João' })
-  @Column({ name: 'preferred_name', type: 'varchar', length: 100, nullable: true })
+  @Column({
+    name: 'preferred_name',
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
   preferredName?: string;
 
   @ApiPropertyOptional({ example: '123.456.789-00' })
@@ -66,7 +70,12 @@ export class Person {
   gender?: Gender;
 
   @ApiPropertyOptional({ enum: MaritalStatus, example: MaritalStatus.MARRIED })
-  @Column({ name: 'marital_status', type: 'varchar', length: 30, nullable: true })
+  @Column({
+    name: 'marital_status',
+    type: 'varchar',
+    length: 30,
+    nullable: true,
+  })
   maritalStatus?: MaritalStatus;
 
   // Contact Information
@@ -84,23 +93,48 @@ export class Person {
 
   // Address
   @ApiPropertyOptional({ example: 'Rua das Flores' })
-  @Column({ name: 'address_street', type: 'varchar', length: 255, nullable: true })
+  @Column({
+    name: 'address_street',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
   addressStreet?: string;
 
   @ApiPropertyOptional({ example: '123' })
-  @Column({ name: 'address_number', type: 'varchar', length: 20, nullable: true })
+  @Column({
+    name: 'address_number',
+    type: 'varchar',
+    length: 20,
+    nullable: true,
+  })
   addressNumber?: string;
 
   @ApiPropertyOptional({ example: 'Apto 45' })
-  @Column({ name: 'address_complement', type: 'varchar', length: 100, nullable: true })
+  @Column({
+    name: 'address_complement',
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
   addressComplement?: string;
 
   @ApiPropertyOptional({ example: 'Centro' })
-  @Column({ name: 'address_neighborhood', type: 'varchar', length: 100, nullable: true })
+  @Column({
+    name: 'address_neighborhood',
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
   addressNeighborhood?: string;
 
   @ApiPropertyOptional({ example: 'São Paulo' })
-  @Column({ name: 'address_city', type: 'varchar', length: 100, nullable: true })
+  @Column({
+    name: 'address_city',
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
   addressCity?: string;
 
   @ApiPropertyOptional({ example: 'SP' })
@@ -108,7 +142,12 @@ export class Person {
   addressState?: string;
 
   @ApiPropertyOptional({ example: '01234-567' })
-  @Column({ name: 'address_zipcode', type: 'varchar', length: 10, nullable: true })
+  @Column({
+    name: 'address_zipcode',
+    type: 'varchar',
+    length: 10,
+    nullable: true,
+  })
   addressZipcode?: string;
 
   // Ecclesiastical Status
@@ -143,11 +182,23 @@ export class Person {
 
   // Church Transfer Info
   @ApiPropertyOptional({ example: 'Igreja Presbiteriana do Brasil - Campinas' })
-  @Column({ name: 'origin_church', type: 'varchar', length: 255, nullable: true })
+  @Column({
+    name: 'origin_church',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
   originChurch?: string;
 
-  @ApiPropertyOptional({ example: 'Igreja Presbiteriana do Brasil - Rio de Janeiro' })
-  @Column({ name: 'transfer_destination_church', type: 'varchar', length: 255, nullable: true })
+  @ApiPropertyOptional({
+    example: 'Igreja Presbiteriana do Brasil - Rio de Janeiro',
+  })
+  @Column({
+    name: 'transfer_destination_church',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
   transferDestinationChurch?: string;
 
   // Photo
@@ -166,7 +217,11 @@ export class Person {
   dataProcessingConsent: boolean;
 
   @ApiPropertyOptional({ example: '2024-01-15T10:30:00Z' })
-  @Column({ name: 'data_processing_consent_date', type: 'timestamp with time zone', nullable: true })
+  @Column({
+    name: 'data_processing_consent_date',
+    type: 'timestamp with time zone',
+    nullable: true,
+  })
   dataProcessingConsentDate?: Date;
 
   @ApiProperty({ example: true })

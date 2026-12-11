@@ -13,7 +13,10 @@ export class CoreService {
   ) {}
 
   // Create a new person
-  async create(createPersonDto: CreatePersonDto, userId?: string): Promise<Person> {
+  async create(
+    createPersonDto: CreatePersonDto,
+    userId?: string,
+  ): Promise<Person> {
     const person = this.personRepository.create({
       ...createPersonDto,
       createdBy: userId,
@@ -34,7 +37,12 @@ export class CoreService {
     search?: string;
     page?: number;
     limit?: number;
-  }): Promise<{ data: Person[]; total: number; page: number; lastPage: number }> {
+  }): Promise<{
+    data: Person[];
+    total: number;
+    page: number;
+    lastPage: number;
+  }> {
     const page = options?.page || 1;
     const limit = options?.limit || 20;
     const skip = (page - 1) * limit;
@@ -79,14 +87,21 @@ export class CoreService {
   }
 
   // Update a person
-  async update(id: string, updatePersonDto: UpdatePersonDto, userId?: string): Promise<Person> {
+  async update(
+    id: string,
+    updatePersonDto: UpdatePersonDto,
+    userId?: string,
+  ): Promise<Person> {
     const person = await this.findOne(id);
 
     Object.assign(person, updatePersonDto);
     person.updatedBy = userId;
 
     // Update consent date if consent changed
-    if (updatePersonDto.dataProcessingConsent && !person.dataProcessingConsentDate) {
+    if (
+      updatePersonDto.dataProcessingConsent &&
+      !person.dataProcessingConsentDate
+    ) {
       person.dataProcessingConsentDate = new Date();
     }
 
@@ -96,7 +111,7 @@ export class CoreService {
   // Soft delete (mark as inactive or deceased)
   async remove(id: string, userId?: string): Promise<Person> {
     const person = await this.findOne(id);
-    
+
     person.membershipStatus = MembershipStatus.INACTIVE;
     person.inactiveDate = new Date();
     person.inactiveReason = 'Removed by system';

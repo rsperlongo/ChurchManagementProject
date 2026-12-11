@@ -39,7 +39,11 @@ export class CoreController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new person' })
-  @ApiResponse({ status: 201, description: 'Person created successfully', type: Person })
+  @ApiResponse({
+    status: 201,
+    description: 'Person created successfully',
+    type: Person,
+  })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async create(
@@ -51,7 +55,11 @@ export class CoreController {
 
   @Get()
   @ApiOperation({ summary: 'Get all persons with optional filters' })
-  @ApiQuery({ name: 'membershipStatus', enum: MembershipStatus, required: false })
+  @ApiQuery({
+    name: 'membershipStatus',
+    enum: MembershipStatus,
+    required: false,
+  })
   @ApiQuery({ name: 'search', type: String, required: false })
   @ApiQuery({ name: 'page', type: Number, required: false })
   @ApiQuery({ name: 'limit', type: Number, required: false })
@@ -74,14 +82,21 @@ export class CoreController {
   @Get('statistics')
   @Public()
   @ApiOperation({ summary: 'Get membership statistics' })
-  @ApiResponse({ status: 200, description: 'Statistics retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Statistics retrieved successfully',
+  })
   async getStatistics() {
     return await this.coreService.getStatistics();
   }
 
   @Get('communing')
   @ApiOperation({ summary: 'Get all communing members' })
-  @ApiResponse({ status: 200, description: 'List of communing members', type: [Person] })
+  @ApiResponse({
+    status: 200,
+    description: 'List of communing members',
+    type: [Person],
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getCommuningMembers(): Promise<Person[]> {
     return await this.coreService.getCommuningMembers();
@@ -107,7 +122,11 @@ export class CoreController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a person' })
-  @ApiResponse({ status: 200, description: 'Person updated successfully', type: Person })
+  @ApiResponse({
+    status: 200,
+    description: 'Person updated successfully',
+    type: Person,
+  })
   @ApiResponse({ status: 404, description: 'Person not found' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async update(
@@ -121,8 +140,14 @@ export class CoreController {
   @Delete(':id')
   @Roles(UserRole.ADMIN) // Only admins can delete
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Soft delete a person (mark as inactive) - Admin only' })
-  @ApiResponse({ status: 200, description: 'Person marked as inactive', type: Person })
+  @ApiOperation({
+    summary: 'Soft delete a person (mark as inactive) - Admin only',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Person marked as inactive',
+    type: Person,
+  })
   @ApiResponse({ status: 404, description: 'Person not found' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 403, description: 'Forbidden - Admin only' })

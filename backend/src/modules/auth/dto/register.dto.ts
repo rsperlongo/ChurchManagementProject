@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsString,
   IsEmail,
@@ -9,6 +10,10 @@ import {
   IsOptional,
   IsUUID,
 } from 'class-validator';
+
+function normalizeOptionalPersonId(value: unknown): unknown {
+  return typeof value === 'string' && value.trim() === '' ? undefined : value;
+}
 
 export class RegisterDto {
   @ApiProperty({ example: 'joao.silva', description: 'Unique username' })
@@ -44,9 +49,11 @@ export class RegisterDto {
   password!: string;
 
   @ApiPropertyOptional({
+    format: 'uuid',
     description:
       'Optional link to an existing person. Omit this field if the account is not linked to a person.',
   })
+  @Transform(({ value }) => normalizeOptionalPersonId(value))
   @IsOptional()
   @IsUUID()
   personId?: string;

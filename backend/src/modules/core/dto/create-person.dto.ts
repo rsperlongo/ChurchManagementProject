@@ -9,7 +9,11 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { Gender, MaritalStatus, MembershipStatus } from '../entities/person.entity';
+import {
+  Gender,
+  MaritalStatus,
+  MembershipStatus,
+} from '../entities/person.entity';
 
 export class CreatePersonDto {
   @ApiProperty({ example: 'João da Silva', description: 'Full name' })
@@ -24,19 +28,28 @@ export class CreatePersonDto {
   @MaxLength(100)
   preferredName?: string;
 
-  @ApiPropertyOptional({ example: '123.456.789-00', description: 'CPF (Brazilian ID)' })
+  @ApiPropertyOptional({
+    example: '123.456.789-00',
+    description: 'CPF (Brazilian ID)',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(14)
   cpf?: string;
 
-  @ApiPropertyOptional({ example: '12.345.678-9', description: 'RG (Brazilian ID)' })
+  @ApiPropertyOptional({
+    example: '12.345.678-9',
+    description: 'RG (Brazilian ID)',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(20)
   rg?: string;
 
-  @ApiPropertyOptional({ example: '1990-05-15', description: 'Birth date (ISO 8601)' })
+  @ApiPropertyOptional({
+    example: '1990-05-15',
+    description: 'Birth date (ISO 8601)',
+  })
   @IsOptional()
   @IsDateString()
   birthDate?: string;
@@ -114,7 +127,10 @@ export class CreatePersonDto {
   addressZipcode?: string;
 
   // Ecclesiastical
-  @ApiPropertyOptional({ enum: MembershipStatus, example: MembershipStatus.VISITOR })
+  @ApiPropertyOptional({
+    enum: MembershipStatus,
+    example: MembershipStatus.VISITOR,
+  })
   @IsOptional()
   @IsEnum(MembershipStatus)
   membershipStatus?: MembershipStatus;
