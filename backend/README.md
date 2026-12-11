@@ -25,6 +25,24 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Finance module
+
+The finance API is available under `/api/v1/finance` and requires an authenticated
+`ADMIN` user. It provides CRUD operations for accounts, categories, cost centers,
+transactions, and budgets. Catalog and transaction deletion is non-destructive:
+catalog records are deactivated and transactions are cancelled. Reconciled
+transactions cannot be edited or cancelled.
+
+Budget periods use start/end dates, require a cost center, and may optionally
+target an expense category. The API returns each active budget's realized amount
+from completed expenses in that period.
+
+Apply the budget-table migration after the initial schema:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ../migrations/004_create_finance_budgets.sql
+```
+
 ## Project setup
 
 ```bash
