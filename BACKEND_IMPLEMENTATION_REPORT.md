@@ -516,6 +516,28 @@ curl -X POST http://localhost:8080/api/v1/core/persons \
   -d '{"fullName": "João Silva", "email": "joao@email.com"}'
 ```
 
+### RBAC Test Users
+
+The opt-in fixture `backend/test/fixtures/rbac-users.sql` creates one `ADMIN`
+and two `USER` accounts in `public.users`. It is idempotent by username and
+refuses to run unless the PostgreSQL session explicitly enables the test seed:
+
+```bash
+cd backend
+PGOPTIONS='-c app.allow_rbac_test_seed=true' \
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f test/fixtures/rbac-users.sql
+```
+
+All three accounts use the test-only password `RbacTest@2026!`:
+
+| Username | Email | Role |
+|----------|-------|------|
+| `rbac.admin` | `rbac.admin@church.test` | `ADMIN` |
+| `rbac.user1` | `rbac.user1@church.test` | `USER` |
+| `rbac.user2` | `rbac.user2@church.test` | `USER` |
+
+Do not enable this fixture against production databases or reuse its password.
+
 ---
 
 ## 🎓 Code Quality
