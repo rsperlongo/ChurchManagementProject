@@ -42,7 +42,7 @@ export class Person {
   // Personal Information
   @ApiProperty({ example: 'João da Silva' })
   @Column({ name: 'full_name', type: 'varchar', length: 255 })
-  fullName: string;
+  fullName!: string;
 
   @ApiPropertyOptional({ example: 'João' })
   @Column({
@@ -158,7 +158,7 @@ export class Person {
     length: 30,
     default: MembershipStatus.VISITOR,
   })
-  membershipStatus: MembershipStatus;
+  membershipStatus!: MembershipStatus;
 
   @ApiPropertyOptional({ example: '2000-06-10' })
   @Column({ name: 'baptism_date', type: 'date', nullable: true })
@@ -214,7 +214,7 @@ export class Person {
   // LGPD / Privacy
   @ApiProperty({ example: true })
   @Column({ name: 'data_processing_consent', type: 'boolean', default: false })
-  dataProcessingConsent: boolean;
+  dataProcessingConsent!: boolean;
 
   @ApiPropertyOptional({ example: '2024-01-15T10:30:00Z' })
   @Column({
@@ -226,16 +226,16 @@ export class Person {
 
   @ApiProperty({ example: true })
   @Column({ name: 'public_directory', type: 'boolean', default: true })
-  publicDirectory: boolean;
+  publicDirectory!: boolean;
 
   // Audit Fields
   @ApiProperty({ example: '2024-01-01T00:00:00Z' })
   @CreateDateColumn({ name: 'created_at', type: 'timestamp with time zone' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty({ example: '2024-01-15T10:30:00Z' })
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamp with time zone' })
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @ApiPropertyOptional({ example: '123e4567-e89b-12d3-a456-426614174000' })
   @Column({ name: 'created_by', type: 'uuid', nullable: true })

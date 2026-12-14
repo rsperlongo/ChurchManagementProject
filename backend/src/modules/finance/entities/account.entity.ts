@@ -26,7 +26,7 @@ export class Account {
 
   @ApiProperty({ enum: AccountType })
   @Column({ name: 'account_type', type: 'varchar', length: 30 })
-  accountType: AccountType;
+  accountType!: AccountType;
 
   @ApiPropertyOptional()
   @Column({ name: 'bank_name', type: 'varchar', length: 100, nullable: true })
@@ -61,7 +61,7 @@ export class Account {
     scale: 2,
     default: 0,
   })
-  initialBalance: string | null;
+  initialBalance!: string | null;
 
   @ApiPropertyOptional()
   @Column({ name: 'initial_balance_date', type: 'date', nullable: true })
@@ -69,7 +69,7 @@ export class Account {
 
   @ApiProperty()
   @Column({ name: 'is_active', type: 'boolean', default: true })
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiPropertyOptional()
   @Column({ type: 'text', nullable: true })
@@ -77,9 +77,9 @@ export class Account {
 
   @ApiProperty()
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
+  updatedAt!: Date;
 }

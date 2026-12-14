@@ -15,8 +15,14 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+    it('should return the API health payload', () => {
+      const response = appController.getHello();
+      expect(response).toEqual(
+        expect.objectContaining({
+          status: 'ok',
+          message: 'Church Management System API v1.0 - Presbyterian Model',
+        }),
+      );
     });
   });
 });

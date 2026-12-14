@@ -28,15 +28,15 @@ export class User {
   // Authentication
   @ApiProperty({ example: 'joao.silva' })
   @Column({ type: 'varchar', length: 100, unique: true })
-  username: string;
+  username!: string;
 
   @ApiProperty({ example: 'joao@email.com' })
   @Column({ type: 'varchar', length: 255, unique: true })
-  email: string;
+  email!: string;
 
   @Exclude() // Never expose password in responses
   @Column({ type: 'varchar', length: 255 })
-  password: string;
+  password!: string;
 
   // Personal Info (linked to Person entity)
   @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174000' })
@@ -46,11 +46,11 @@ export class User {
   // Role & Permissions
   @ApiProperty({ enum: UserRole, example: UserRole.USER })
   @Column({ type: 'varchar', length: 20, default: UserRole.USER })
-  role: UserRole;
+  role!: UserRole;
 
   @ApiProperty({ enum: UserStatus, example: UserStatus.ACTIVE })
   @Column({ type: 'varchar', length: 20, default: UserStatus.ACTIVE })
-  status: UserStatus;
+  status!: UserStatus;
 
   // Session Management
   @ApiPropertyOptional({ example: 'refresh-token-hash' })
@@ -95,7 +95,7 @@ export class User {
   // Email Verification
   @ApiProperty({ example: false })
   @Column({ name: 'email_verified', type: 'boolean', default: false })
-  emailVerified: boolean;
+  emailVerified!: boolean;
 
   @Column({
     name: 'verification_token',

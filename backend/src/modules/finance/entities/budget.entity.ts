@@ -15,7 +15,7 @@ export class Budget {
 
   @ApiProperty()
   @Column({ name: 'cost_center_id', type: 'uuid' })
-  costCenterId: string;
+  costCenterId!: string;
 
   @ApiPropertyOptional()
   @Column({ name: 'category_id', type: 'uuid', nullable: true })
@@ -23,11 +23,11 @@ export class Budget {
 
   @ApiProperty()
   @Column({ name: 'start_date', type: 'date' })
-  startDate: string;
+  startDate!: string;
 
   @ApiProperty()
   @Column({ name: 'end_date', type: 'date' })
-  endDate: string;
+  endDate!: string;
 
   @ApiProperty({ example: '5000.00' })
   @Column({
@@ -36,19 +36,19 @@ export class Budget {
     precision: 15,
     scale: 2,
   })
-  plannedAmount: string;
+  plannedAmount!: string;
 
   @ApiProperty()
   @Column({ name: 'is_active', type: 'boolean', default: true })
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiProperty()
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @ApiPropertyOptional()
   @Column({ name: 'created_by', type: 'uuid', nullable: true })

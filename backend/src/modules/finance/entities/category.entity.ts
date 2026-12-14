@@ -28,7 +28,7 @@ export class Category {
 
   @ApiProperty({ enum: CategoryType })
   @Column({ name: 'category_type', type: 'varchar', length: 10 })
-  categoryType: CategoryType;
+  categoryType!: CategoryType;
 
   @ApiPropertyOptional()
   @Column({ name: 'parent_id', type: 'uuid', nullable: true })
@@ -40,13 +40,13 @@ export class Category {
 
   @ApiProperty()
   @Column({ name: 'is_active', type: 'boolean', default: true })
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiProperty()
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
+  updatedAt!: Date;
 }

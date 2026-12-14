@@ -39,11 +39,11 @@ export class Transaction {
 
   @ApiProperty({ enum: TransactionType })
   @Column({ name: 'transaction_type', type: 'varchar', length: 20 })
-  transactionType: TransactionType;
+  transactionType!: TransactionType;
 
   @ApiProperty()
   @Column({ name: 'transaction_date', type: 'date' })
-  transactionDate: string;
+  transactionDate!: string;
 
   @ApiPropertyOptional()
   @Column({
@@ -51,7 +51,7 @@ export class Transaction {
     type: 'time',
     default: () => 'CURRENT_TIME',
   })
-  transactionTime: string;
+  transactionTime!: string;
 
   @ApiPropertyOptional()
   @Column({ name: 'competence_date', type: 'date', nullable: true })
@@ -59,11 +59,11 @@ export class Transaction {
 
   @ApiProperty({ example: '125.50' })
   @Column({ type: 'numeric', precision: 15, scale: 2 })
-  amount: string;
+  amount!: string;
 
   @ApiProperty()
   @Column({ name: 'account_id', type: 'uuid' })
-  accountId: string;
+  accountId!: string;
 
   @ApiPropertyOptional()
   @Column({ name: 'destination_account_id', type: 'uuid', nullable: true })
@@ -75,7 +75,7 @@ export class Transaction {
 
   @ApiProperty()
   @Column({ name: 'cost_center_id', type: 'uuid' })
-  costCenterId: string;
+  costCenterId!: string;
 
   @ApiPropertyOptional()
   @Column({ name: 'person_id', type: 'uuid', nullable: true })
@@ -83,7 +83,7 @@ export class Transaction {
 
   @ApiProperty()
   @Column({ type: 'varchar', length: 500 })
-  description: string;
+  description!: string;
 
   @ApiPropertyOptional()
   @Column({ type: 'text', nullable: true })
@@ -113,7 +113,7 @@ export class Transaction {
 
   @ApiProperty()
   @Column({ name: 'is_recurring', type: 'boolean', default: false })
-  isRecurring: boolean;
+  isRecurring!: boolean;
 
   @ApiPropertyOptional()
   @Column({ name: 'recurrence_id', type: 'uuid', nullable: true })
@@ -125,11 +125,11 @@ export class Transaction {
     length: 30,
     default: TransactionStatus.COMPLETED,
   })
-  status: TransactionStatus;
+  status!: TransactionStatus;
 
   @ApiProperty()
   @Column({ type: 'boolean', default: false })
-  reconciled: boolean;
+  reconciled!: boolean;
 
   @ApiPropertyOptional()
   @Column({ name: 'reconciled_at', type: 'timestamptz', nullable: true })
@@ -141,15 +141,15 @@ export class Transaction {
 
   @ApiProperty()
   @Column({ name: 'is_sensitive', type: 'boolean', default: false })
-  isSensitive: boolean;
+  isSensitive!: boolean;
 
   @ApiProperty()
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @ApiPropertyOptional()
   @Column({ name: 'created_by', type: 'uuid', nullable: true })

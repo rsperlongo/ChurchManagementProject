@@ -16,6 +16,11 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { CoreModule } from './modules/core/core.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { FinanceModule } from './modules/finance/finance.module';
+import { GovernanceModule } from './modules/governance/governance.module';
+import { EventsModule } from './modules/events/events.module';
+import { SchedulesModule } from './modules/schedules/schedules.module';
+import { MissionsModule } from './modules/missions/missions.module';
+import { SocietiesModule } from './modules/societies/societies.module';
 
 @Module({
   imports: [
@@ -43,6 +48,11 @@ import { FinanceModule } from './modules/finance/finance.module';
     AuthModule,
     CoreModule,
     FinanceModule,
+    GovernanceModule,
+    EventsModule,
+    SchedulesModule,
+    MissionsModule,
+    SocietiesModule,
   ],
   controllers: [AppController],
   providers: [

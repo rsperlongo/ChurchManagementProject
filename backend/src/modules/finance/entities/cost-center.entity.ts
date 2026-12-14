@@ -12,6 +12,9 @@ export enum CostCenterType {
   RECANTO = 'RECANTO',
   DEACON_BOARD = 'DEACON_BOARD',
   MISSION = 'MISSION',
+  MISSOES = 'MISSOES',
+  IGREJA_SEDE = 'IGREJA_SEDE',
+  SOCIEDADES_INTERNAS = 'SOCIEDADES_INTERNAS',
   EDUCATION = 'EDUCATION',
   OTHER = 'OTHER',
 }
@@ -32,7 +35,7 @@ export class CostCenter {
 
   @ApiProperty({ enum: CostCenterType })
   @Column({ name: 'center_type', type: 'varchar', length: 50 })
-  centerType: CostCenterType;
+  centerType!: CostCenterType;
 
   @ApiPropertyOptional()
   @Column({ type: 'text', nullable: true })
@@ -44,13 +47,13 @@ export class CostCenter {
 
   @ApiProperty()
   @Column({ name: 'is_active', type: 'boolean', default: true })
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiProperty()
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
+  updatedAt!: Date;
 }
