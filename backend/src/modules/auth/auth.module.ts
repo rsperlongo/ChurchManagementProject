@@ -16,14 +16,20 @@ import { Person } from '../core/entities/person.entity';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        secret:
-          configService.get<string>('JWT_SECRET') ||
-          'your-super-secret-jwt-key-change-in-production-2024',
-        signOptions: {
-          expiresIn: '24h', // hardcoded as string literal for type compatibility
-        },
-      }),
+      useFactory: (configService: ConfigService) => {
+        const secret = configService.get<string>('JWT_SECRET');
+        const refreshSecret = configService.get<string>('JWT_REFRESH_SECRET');
+        if (!secret || !refreshSecret) {
+          throw new Error(
+            'JWT_SECRET and JWT_REFRESH_SECRET must be configured',
+          );
+        }
+
+        return {
+          secret,
+          signOptions: { expiresIn: '24h' },
+        };
+      },
     }),
   ],
   controllers: [AuthController],

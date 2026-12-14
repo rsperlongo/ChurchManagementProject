@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -21,6 +21,11 @@ import { EventsModule } from './modules/events/events.module';
 import { SchedulesModule } from './modules/schedules/schedules.module';
 import { MissionsModule } from './modules/missions/missions.module';
 import { SocietiesModule } from './modules/societies/societies.module';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
+import { RedisModule } from './common/redis/redis.module';
+import { MetricsInterceptor } from './metrics/metrics.interceptor';
+import { MetricsModule } from './metrics/metrics.module';
 
 @Module({
   imports: [
@@ -30,6 +35,8 @@ import { SocietiesModule } from './modules/societies/societies.module';
       load: [appConfig, databaseConfig],
       envFilePath: '.env',
     }),
+    RedisModule,
+    MetricsModule,
 
     // Database
     TypeOrmModule.forRootAsync({
@@ -57,6 +64,18 @@ import { SocietiesModule } from './modules/societies/societies.module';
   controllers: [AppController],
   providers: [
     AppService,
+    {
+      provide: APP_FILTER,
+      useClass: HttpExceptionFilter,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: RequestLoggingInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: MetricsInterceptor,
+    },
     // Global JWT Auth Guard (requires @Public() decorator to bypass)
     {
       provide: APP_GUARD,

@@ -12,6 +12,7 @@ import { User, UserStatus } from '../users/entities/user.entity';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { assertPersonIdIsValid } from './auth.rules';
+import { ConfigService } from '@nestjs/config';
 
 export interface JwtPayload {
   sub: string; // user id
@@ -36,6 +37,7 @@ export class AuthService {
     @InjectRepository(Person)
     private readonly personRepository: Repository<Person>,
     private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
   ) {}
 
   async register(registerDto: RegisterDto): Promise<AuthResponse> {
@@ -194,11 +196,11 @@ export class AuthService {
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
-        secret: process.env.JWT_SECRET,
+        secret: this.configService.getOrThrow<string>('JWT_SECRET'),
         expiresIn: '24h', // string literal for type compatibility
       }),
       this.jwtService.signAsync(payload, {
-        secret: process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET,
+        secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
         expiresIn: '7d', // string literal for type compatibility
       }),
     ]);

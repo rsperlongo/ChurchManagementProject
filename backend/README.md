@@ -43,6 +43,75 @@ Apply the budget-table migration after the initial schema:
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ../migrations/004_create_finance_budgets.sql
 ```
 
+## Authentication and API usage
+
+The API uses JWT bearer authentication. Register/login/refresh are public; all
+other API routes require an access token unless explicitly documented otherwise.
+Finance and the administrative domain modules require the `ADMIN` role.
+
+1. Register a user, or log in with `POST /api/v1/auth/login`.
+2. Send the returned access token in `Authorization: Bearer <accessToken>`.
+3. Use `POST /api/v1/auth/refresh` with the returned `userId` and
+   `refreshToken` to rotate the token pair.
+4. Call `POST /api/v1/auth/logout` with the access token to invalidate the
+   stored refresh token.
+
+Example:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"<username>","email":"<email>","password":"<strong-password>"}'
+
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"<username>","password":"<password>"}'
+
+curl http://localhost:8080/api/v1/core/persons \
+  -H 'Authorization: Bearer <accessToken>'
+
+curl -X POST http://localhost:8080/api/v1/auth/refresh \
+  -H 'Content-Type: application/json' \
+  -d '{"userId":"<userId>","refreshToken":"<refreshToken>"}'
+
+curl -X POST http://localhost:8080/api/v1/auth/logout \
+  -H 'Authorization: Bearer <accessToken>'
+```
+
+Never put production credentials or tokens in source control or logs. Configure
+distinct `JWT_SECRET` and `JWT_REFRESH_SECRET` values through the backend
+environment; the application fails to start if a required signing key is absent.
+
+## Errors, logs, caching and metrics
+
+HTTP errors use a consistent JSON shape:
+
+```json
+{
+  "statusCode": 400,
+  "timestamp": "2026-12-14T12:00:00.000Z",
+  "path": "/api/v1/example",
+  "message": "Invalid request",
+  "error": "Bad Request"
+}
+```
+
+Unexpected server errors return a generic message; the underlying exception is
+written to the server log. Successful requests are logged as structured JSON
+with method, route template, response status and duration. Query strings and
+authorization headers are not logged.
+
+Redis caches only the public membership statistics response. Configure Redis
+using `REDIS_URL` or `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, and
+`REDIS_DB`; `CACHE_TTL` sets the cache lifetime in seconds and
+`CACHE_ENABLED=false` disables caching. A Redis outage is logged and the API
+continues by querying PostgreSQL directly.
+
+Prometheus metrics are exposed at `http://localhost:8080/metrics`, outside the
+versioned API prefix. The endpoint includes Node.js process metrics and API
+request totals/latency. Prometheus scrapes it using the `church-api` job in
+`../docker/prometheus/prometheus.yml`.
+
 ## Project setup
 
 ```bash

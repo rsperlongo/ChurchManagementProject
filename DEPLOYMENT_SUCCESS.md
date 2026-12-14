@@ -271,6 +271,7 @@ ChurchManagementProject/
 | Schedules module | ✅ Implemented | Departments, schedules, assignments and unavailability |
 | Missions module | ✅ Implemented | Missionaries, fields, agencies and support commitments |
 | Internal societies module | ✅ Implemented | SAF, UMP, UPA, UCP, boards and memberships |
+| Backend quality | ✅ Implemented | Consistent error responses, structured request logs, Redis statistics cache, Prometheus metrics, unit/E2E coverage and API/auth documentation |
 | Frontend | ⏳ Pending | Dashboard, authenticated flows and CRUD interfaces |
 | CI/CD | ⏳ Pending | Automated build, tests, images and deployment |
 
@@ -282,10 +283,10 @@ ChurchManagementProject/
    - ✅ Cost-center separation and LGPD-sensitive missionary fields covered
 
 2. **Strengthen backend quality**
-   - Expand unit and E2E test coverage
-   - Standardize exception responses and logging
-   - Integrate Redis caching and define a `/metrics` endpoint
-   - Document authentication and API usage flows
+   - ✅ Expand unit and E2E test coverage
+   - ✅ Standardize exception responses and structured request logging
+   - ✅ Integrate Redis caching for public membership statistics and expose `/metrics`
+   - ✅ Document authentication and API usage flows in `backend/README.md`
 
 3. **Build the frontend**
    - Choose and configure a TypeScript framework

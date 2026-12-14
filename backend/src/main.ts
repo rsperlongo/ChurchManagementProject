@@ -1,17 +1,17 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
   const configService = app.get(ConfigService);
 
   // Global prefix
   const apiPrefix = configService.get<string>('app.apiPrefix') || 'api/v1';
-  app.setGlobalPrefix(apiPrefix);
+  app.setGlobalPrefix(apiPrefix, { exclude: ['metrics'] });
 
   // Validation pipe
   app.useGlobalPipes(
@@ -46,6 +46,9 @@ async function bootstrap() {
       .addTag('Finance', 'Financial transactions and reports')
       .addTag('Events', 'Church and Recanto events')
       .addTag('Schedules', 'Service schedules and departments')
+      .addTag('Missions', 'Mission fields and support commitments')
+      .addTag('Societies', 'Internal societies, memberships and boards')
+      .addTag('Metrics', 'Prometheus application metrics')
       .addBearerAuth()
       .build();
 
@@ -57,25 +60,23 @@ async function bootstrap() {
 
   const port = configService.get<number>('app.port') || 8080;
   await app.listen(port);
-
-  console.log(`
-╔══════════════════════════════════════════════════════════════════╗
-║                                                                  ║
-║        🏛️  CHURCH MANAGEMENT SYSTEM API 🏛️                      ║
-║                                                                  ║
-╚══════════════════════════════════════════════════════════════════╝
-
-🚀 Server is running on: http://localhost:${port}
-📚 API Prefix: ${apiPrefix}
-📖 Swagger Docs: http://localhost:${port}/${configService.get<string>('app.swagger.path')}
-🗄️  Database: Connected to PostgreSQL
-🔐 Environment: ${configService.get<string>('app.nodeEnv')}
-
-Ready to handle requests!
-  `);
+  const logger = new Logger('Bootstrap');
+  logger.log(
+    JSON.stringify({
+      event: 'application_started',
+      port,
+      apiPrefix,
+      swaggerPath: configService.get<string>('app.swagger.path'),
+      environment: configService.get<string>('app.nodeEnv'),
+    }),
+  );
 }
 
 void bootstrap().catch((error: unknown) => {
-  console.error('Failed to start the application', error);
+  const logger = new Logger('Bootstrap');
+  logger.error(
+    'Failed to start the application',
+    error instanceof Error ? error.stack : String(error),
+  );
   process.exitCode = 1;
 });

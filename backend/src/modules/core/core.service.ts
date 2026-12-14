@@ -4,12 +4,18 @@ import { Repository, FindOptionsWhere, ILike } from 'typeorm';
 import { Person, MembershipStatus } from './entities/person.entity';
 import { CreatePersonDto } from './dto/create-person.dto';
 import { UpdatePersonDto } from './dto/update-person.dto';
+import { RedisService } from '../../common/redis/redis.service';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class CoreService {
+  private static readonly statisticsCacheKey = 'core:membership-statistics';
+
   constructor(
     @InjectRepository(Person)
     private readonly personRepository: Repository<Person>,
+    private readonly redisService: RedisService,
+    private readonly configService: ConfigService,
   ) {}
 
   // Create a new person
@@ -28,7 +34,9 @@ export class CoreService {
       person.dataProcessingConsentDate = new Date();
     }
 
-    return await this.personRepository.save(person);
+    const savedPerson = await this.personRepository.save(person);
+    await this.invalidateStatisticsCache();
+    return savedPerson;
   }
 
   // Find all persons with optional filters
@@ -105,7 +113,11 @@ export class CoreService {
       person.dataProcessingConsentDate = new Date();
     }
 
-    return await this.personRepository.save(person);
+    const updatedPerson = await this.personRepository.save(person);
+    if (updatePersonDto.membershipStatus !== undefined) {
+      await this.invalidateStatisticsCache();
+    }
+    return updatedPerson;
   }
 
   // Soft delete (mark as inactive or deceased)
@@ -117,7 +129,9 @@ export class CoreService {
     person.inactiveReason = 'Removed by system';
     person.updatedBy = userId;
 
-    return await this.personRepository.save(person);
+    const removedPerson = await this.personRepository.save(person);
+    await this.invalidateStatisticsCache();
+    return removedPerson;
   }
 
   // Get statistics
@@ -125,6 +139,14 @@ export class CoreService {
     total: number;
     byStatus: Record<MembershipStatus, number>;
   }> {
+    const cached = await this.redisService.get<{
+      total: number;
+      byStatus: Record<MembershipStatus, number>;
+    }>(CoreService.statisticsCacheKey);
+    if (cached) {
+      return cached;
+    }
+
     const total = await this.personRepository.count();
 
     const byStatus = {} as Record<MembershipStatus, number>;
@@ -135,7 +157,17 @@ export class CoreService {
       });
     }
 
-    return { total, byStatus };
+    const statistics = { total, byStatus };
+    await this.redisService.set(
+      CoreService.statisticsCacheKey,
+      statistics,
+      this.configService.get<number>('app.cache.ttlSeconds') ?? 30,
+    );
+    return statistics;
+  }
+
+  private async invalidateStatisticsCache(): Promise<void> {
+    await this.redisService.delete(CoreService.statisticsCacheKey);
   }
 
   // Get communing members (for quorum calculations)
