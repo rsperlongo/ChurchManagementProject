@@ -48,6 +48,8 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ../migrations/004_create_finance_budg
 The API uses JWT bearer authentication. Register/login/refresh are public; all
 other API routes require an access token unless explicitly documented otherwise.
 Finance and the administrative domain modules require the `ADMIN` role.
+Creating and deleting people also require `ADMIN`; authenticated users may
+view and search people according to the endpoint's response scope.
 
 1. Register a user, or log in with `POST /api/v1/auth/login`.
 2. Send the returned access token in `Authorization: Bearer <accessToken>`.

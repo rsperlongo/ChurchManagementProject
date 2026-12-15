@@ -1,5 +1,6 @@
-import { CalendarDays, MapPin } from 'lucide-react';
+import { CalendarDays, MapPin, Plus } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { Link, useLocation } from 'react-router-dom';
 import { apiRequest } from '../../../shared/api/http-client';
 import { queryKeys } from '../../../shared/api/query-keys';
 import type { ChurchEvent } from '../../../shared/types/common.types';
@@ -17,6 +18,10 @@ const dateFormat = new Intl.DateTimeFormat('pt-BR', {
 });
 
 export function EventsPage() {
+  const location = useLocation();
+  const createdEventName = (
+    location.state as { createdEventName?: string } | null
+  )?.createdEventName;
   const result = useQuery({
     queryKey: queryKeys.events.list(),
     queryFn: () => apiRequest<ChurchEvent[]>('/events'),
@@ -31,10 +36,20 @@ export function EventsPage() {
           <h1>Eventos</h1>
           <p>Programação da igreja e atividades do Recanto.</p>
         </div>
-        <div className="heading-count">
-          <CalendarDays size={17} /> {events.length} eventos
+        <div className="page-heading-actions">
+          <div className="heading-count">
+            <CalendarDays size={17} /> {events.length} eventos
+          </div>
+          <Link to="/eventos/novo" className="button button--primary">
+            <Plus size={16} /> Cadastrar evento
+          </Link>
         </div>
       </div>
+      {createdEventName && (
+        <div className="form-success" role="status">
+          Evento {createdEventName} cadastrado com sucesso.
+        </div>
+      )}
       <Panel title="Programação" description="Eventos cadastrados no sistema">
         {result.isLoading ? (
           <QueryLoading label="Carregando eventos..." />

@@ -21,6 +21,18 @@ export interface Person {
   createdAt: string;
 }
 
+export interface CreatePersonInput {
+  fullName: string;
+  preferredName?: string;
+  email?: string;
+  phone?: string;
+  mobile?: string;
+  birthDate?: string;
+  membershipStatus: string;
+  dataProcessingConsent: boolean;
+  publicDirectory: boolean;
+}
+
 export interface Transaction {
   id: string;
   transactionType: 'INCOME' | 'EXPENSE' | 'TRANSFER';
@@ -41,6 +53,17 @@ export interface ChurchEvent {
   startTime?: string | null;
   location?: string | null;
   status: string;
+}
+
+export interface CreateChurchEventInput {
+  name: string;
+  eventScope: 'CHURCH' | 'RECANTO';
+  eventType?: string;
+  startDate: string;
+  endDate?: string;
+  startTime?: string;
+  location?: string;
+  description?: string;
 }
 
 export interface ServiceSchedule {

@@ -34,3 +34,7 @@ O painel e a área de membros estão disponíveis para `ADMIN` e `USER`. As áre
 financeira, eventos e escalas são exibidas somente para `ADMIN`, de acordo com
 as permissões aplicadas pelos endpoints NestJS. A validação no frontend melhora
 a navegação, mas a autorização efetiva permanece no backend.
+
+O cadastro de pessoas (`/membros/novo`) e o de eventos (`/eventos/novo`) também
+são restritos a `ADMIN`. O backend aplica a mesma restrição ao endpoint de
+criação de pessoas.

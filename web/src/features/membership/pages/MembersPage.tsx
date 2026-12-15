@@ -1,6 +1,8 @@
-import { Search, Users } from 'lucide-react';
+import { Plus, Search, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../../../app/providers/useAuth';
 import { apiRequest } from '../../../shared/api/http-client';
 import { queryKeys } from '../../../shared/api/query-keys';
 import type {
@@ -26,6 +28,11 @@ const statuses: Record<string, string> = {
 };
 
 export function MembersPage() {
+  const { session } = useAuth();
+  const location = useLocation();
+  const createdMemberName = (
+    location.state as { createdMemberName?: string } | null
+  )?.createdMemberName;
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const result = useQuery({
@@ -45,10 +52,22 @@ export function MembersPage() {
           <h1>Membros e visitantes</h1>
           <p>Acompanhe as pessoas cadastradas na comunidade.</p>
         </div>
-        <div className="heading-count">
-          <Users size={17} /> {result.data?.total ?? '—'} registros
+        <div className="page-heading-actions">
+          <div className="heading-count">
+            <Users size={17} /> {result.data?.total ?? '—'} registros
+          </div>
+          {session?.user.role === 'ADMIN' && (
+            <Link to="/membros/novo" className="button button--primary">
+              <Plus size={16} /> Cadastrar pessoa
+            </Link>
+          )}
         </div>
       </div>
+      {createdMemberName && (
+        <div className="form-success" role="status">
+          Cadastro de {createdMemberName} realizado com sucesso.
+        </div>
+      )}
       <Panel
         title="Pessoas"
         description="Pesquise por nome para encontrar um cadastro."

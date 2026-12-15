@@ -3,8 +3,10 @@ import type { UserRole } from '../../shared/types/auth.types';
 export const routePermissions: Record<string, UserRole[]> = {
   '/': ['ADMIN', 'USER'],
   '/membros': ['ADMIN', 'USER'],
+  '/membros/novo': ['ADMIN'],
   '/financeiro': ['ADMIN'],
   '/eventos': ['ADMIN'],
+  '/eventos/novo': ['ADMIN'],
   '/escalas': ['ADMIN'],
 };
 

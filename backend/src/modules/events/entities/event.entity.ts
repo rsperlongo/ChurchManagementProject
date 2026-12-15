@@ -76,8 +76,13 @@ export class ChurchEvent {
   isPublic!: boolean;
   @Column({ name: 'published_at', type: 'timestamptz', nullable: true })
   publishedAt?: Date | null;
-  @Column({ type: 'varchar', length: 500, nullable: true }) bannerUrl?:
-    string | null;
+  @Column({
+    name: 'banner_url',
+    type: 'varchar',
+    length: 500,
+    nullable: true,
+  })
+  bannerUrl?: string | null;
   @Column({ type: 'jsonb', nullable: true }) attachments?: unknown[] | null;
   @Column({ type: 'text', nullable: true }) notes?: string | null;
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

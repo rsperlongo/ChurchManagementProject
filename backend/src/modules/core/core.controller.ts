@@ -38,7 +38,8 @@ export class CoreController {
   constructor(private readonly coreService: CoreService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create a new person' })
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Create a new person (Admin only)' })
   @ApiResponse({
     status: 201,
     description: 'Person created successfully',
@@ -46,6 +47,7 @@ export class CoreController {
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Admin only' })
   async create(
     @Body() createPersonDto: CreatePersonDto,
     @CurrentUser('id') userId: string,

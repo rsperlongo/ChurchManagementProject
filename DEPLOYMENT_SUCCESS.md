@@ -272,7 +272,7 @@ ChurchManagementProject/
 | Missions module | ✅ Implemented | Missionaries, fields, agencies and support commitments |
 | Internal societies module | ✅ Implemented | SAF, UMP, UPA, UCP, boards and memberships |
 | Backend quality | ✅ Implemented | Consistent error responses, structured request logs, Redis statistics cache, Prometheus metrics, unit/E2E coverage and API/auth documentation |
-| Frontend | ✅ Initial implementation | React + TypeScript, authenticated role-aware navigation, membership and finance dashboards, events and schedules views |
+| Frontend | ✅ Initial implementation | React + TypeScript, authenticated role-aware navigation, member/event registration for admins, membership and finance dashboards, events and schedules views |
 | CI/CD | ⏳ Pending | Automated build, tests, images and deployment |
 
 ### Immediate Priorities
@@ -292,6 +292,7 @@ ChurchManagementProject/
    - ✅ Configure React, TypeScript, Tailwind, SCSS, ESLint and Prettier
    - ✅ Implement login, protected routes and role-aware navigation
    - ✅ Create membership, finance, events and schedules views
+   - ✅ Add admin-only person and event registration screens
    - ✅ Integrate finance charts and membership indicators
 
 4. **Prepare production and CI/CD**

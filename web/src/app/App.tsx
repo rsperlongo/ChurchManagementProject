@@ -16,6 +16,11 @@ const MembersPage = lazy(() =>
     default: module.MembersPage,
   })),
 );
+const MemberRegistrationPage = lazy(() =>
+  import('../features/membership/pages/MemberRegistrationPage').then(
+    (module) => ({ default: module.MemberRegistrationPage }),
+  ),
+);
 const FinancePage = lazy(() =>
   import('../features/finance/pages/FinancePage').then((module) => ({
     default: module.FinancePage,
@@ -24,6 +29,11 @@ const FinancePage = lazy(() =>
 const EventsPage = lazy(() =>
   import('../features/events/pages/EventsPage').then((module) => ({
     default: module.EventsPage,
+  })),
+);
+const EventRegistrationPage = lazy(() =>
+  import('../features/events/pages/EventRegistrationPage').then((module) => ({
+    default: module.EventRegistrationPage,
   })),
 );
 const SchedulesPage = lazy(() =>
@@ -56,6 +66,14 @@ export default function App() {
             }
           />
           <Route
+            path="membros/novo"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <MemberRegistrationPage />
+              </Suspense>
+            }
+          />
+          <Route
             path="financeiro"
             element={
               <Suspense fallback={<LoadingScreen />}>
@@ -68,6 +86,14 @@ export default function App() {
             element={
               <Suspense fallback={<LoadingScreen />}>
                 <EventsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="eventos/novo"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <EventRegistrationPage />
               </Suspense>
             }
           />
