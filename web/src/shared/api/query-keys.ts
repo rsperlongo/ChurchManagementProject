@@ -1,0 +1,22 @@
+export const queryKeys = {
+  membership: {
+    all: ['membership'] as const,
+    statistics: () => [...queryKeys.membership.all, 'statistics'] as const,
+    persons: (page: number, search: string) =>
+      [...queryKeys.membership.all, 'persons', { page, search }] as const,
+  },
+  finance: {
+    all: ['finance'] as const,
+    transactions: (year: number) =>
+      [...queryKeys.finance.all, 'transactions', { year }] as const,
+  },
+  events: {
+    all: ['events'] as const,
+    list: () => [...queryKeys.events.all, 'list'] as const,
+  },
+  schedules: {
+    all: ['schedules'] as const,
+    list: (date: string) =>
+      [...queryKeys.schedules.all, 'list', { date }] as const,
+  },
+};

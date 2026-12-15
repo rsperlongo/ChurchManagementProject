@@ -1,0 +1,87 @@
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { ProtectedRoute } from './router/ProtectedRoute';
+import { AppLayout } from '../shared/ui/AppLayout';
+import { AccessDeniedPage } from '../features/auth/pages/AccessDeniedPage';
+import { LoginPage } from '../features/auth/pages/LoginPage';
+import { LoadingScreen } from '../shared/ui/LoadingScreen';
+
+const DashboardPage = lazy(() =>
+  import('../features/analytics/pages/DashboardPage').then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+const MembersPage = lazy(() =>
+  import('../features/membership/pages/MembersPage').then((module) => ({
+    default: module.MembersPage,
+  })),
+);
+const FinancePage = lazy(() =>
+  import('../features/finance/pages/FinancePage').then((module) => ({
+    default: module.FinancePage,
+  })),
+);
+const EventsPage = lazy(() =>
+  import('../features/events/pages/EventsPage').then((module) => ({
+    default: module.EventsPage,
+  })),
+);
+const SchedulesPage = lazy(() =>
+  import('../features/scheduling/pages/SchedulesPage').then((module) => ({
+    default: module.SchedulesPage,
+  })),
+);
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/acesso-negado" element={<AccessDeniedPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route
+            index
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <DashboardPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="membros"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <MembersPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="financeiro"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <FinancePage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="eventos"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <EventsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="escalas"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <SchedulesPage />
+              </Suspense>
+            }
+          />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
