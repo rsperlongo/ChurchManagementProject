@@ -5,6 +5,7 @@ import {
   CircleDollarSign,
   LayoutDashboard,
   LogOut,
+  MailPlus,
   Menu,
   Users,
   X,
@@ -34,6 +35,12 @@ const navigation: {
     roles: ['ADMIN'],
   },
   { label: 'Eventos', path: '/eventos', icon: CalendarDays, roles: ['ADMIN'] },
+  {
+    label: 'Acessos',
+    path: '/admin/usuarios',
+    icon: MailPlus,
+    roles: ['ADMIN'],
+  },
   {
     label: 'Escalas',
     path: '/escalas',

@@ -28,7 +28,6 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UserRole } from '../users/entities/user.entity';
-import { Public } from '../../common/decorators/public.decorator';
 
 @ApiTags('Core - People')
 @ApiBearerAuth()
@@ -82,7 +81,6 @@ export class CoreController {
   }
 
   @Get('statistics')
-  @Public()
   @ApiOperation({ summary: 'Get membership statistics' })
   @ApiResponse({
     status: 200,

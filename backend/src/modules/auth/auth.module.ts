@@ -8,10 +8,18 @@ import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { User } from '../users/entities/user.entity';
 import { Person } from '../core/entities/person.entity';
+import { EcclesiasticalRole } from '../governance/entities/ecclesiastical-role.entity';
+import { UserInvitation } from './entities/user-invitation.entity';
+import { EmailService } from './email.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, Person]),
+    TypeOrmModule.forFeature([
+      User,
+      Person,
+      EcclesiasticalRole,
+      UserInvitation,
+    ]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
@@ -33,7 +41,7 @@ import { Person } from '../core/entities/person.entity';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtStrategy, EmailService],
   exports: [AuthService, JwtStrategy, PassportModule],
 })
 export class AuthModule {}

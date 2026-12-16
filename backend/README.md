@@ -45,25 +45,35 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ../migrations/004_create_finance_budg
 
 ## Authentication and API usage
 
-The API uses JWT bearer authentication. Register/login/refresh are public; all
-other API routes require an access token unless explicitly documented otherwise.
-Finance and the administrative domain modules require the `ADMIN` role.
-Creating and deleting people also require `ADMIN`; authenticated users may
-view and search people according to the endpoint's response scope.
+The API uses JWT bearer authentication. New accounts are created only after an
+ADMIN invites a person by email. Invitations are restricted to people with an
+active, current appointment as senior/assistant pastor, elder, or deacon. The
+invited person creates an ADMIN account using a unique username and password;
+the invitation is single-use and expires after 48 hours. Visitors,
+congregants, and non-communing members cannot access the system.
 
-1. Register a user, or log in with `POST /api/v1/auth/login`.
-2. Send the returned access token in `Authorization: Bearer <accessToken>`.
-3. Use `POST /api/v1/auth/refresh` with the returned `userId` and
+The seeded `admin` account (`admin@church.com`) remains available as a test
+account without a linked person or leadership appointment. No public account
+registration endpoint is available.
+
+1. An ADMIN sends an invitation with
+   `POST /api/v1/auth/invitations` and a leader's `personId`.
+2. The recipient follows the emailed link and submits their username and
+   password to `POST /api/v1/auth/invitations/accept`.
+3. The new user logs in with `POST /api/v1/auth/login`.
+4. Send the returned access token in `Authorization: Bearer <accessToken>`.
+5. Use `POST /api/v1/auth/refresh` with the returned `userId` and
    `refreshToken` to rotate the token pair.
-4. Call `POST /api/v1/auth/logout` with the access token to invalidate the
+6. Call `POST /api/v1/auth/logout` with the access token to invalidate the
    stored refresh token.
 
 Example:
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/auth/register \
+curl -X POST http://localhost:8080/api/v1/auth/invitations \
+  -H 'Authorization: Bearer <adminAccessToken>' \
   -H 'Content-Type: application/json' \
-  -d '{"username":"<username>","email":"<email>","password":"<strong-password>"}'
+  -d '{"personId":"<eligible-leader-person-id>"}'
 
 curl -X POST http://localhost:8080/api/v1/auth/login \
   -H 'Content-Type: application/json' \
@@ -79,6 +89,17 @@ curl -X POST http://localhost:8080/api/v1/auth/refresh \
 curl -X POST http://localhost:8080/api/v1/auth/logout \
   -H 'Authorization: Bearer <accessToken>'
 ```
+
+Apply the invitations migration after the existing migrations:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ../migrations/006_create_user_invitations.sql
+```
+
+Email invitations require `MAIL_ENABLED=true`, SMTP settings (`MAIL_HOST`,
+`MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM`), and
+`FRONTEND_URL` set to the frontend origin. The sample `.env.example` contains
+the available mail configuration keys.
 
 Never put production credentials or tokens in source control or logs. Configure
 distinct `JWT_SECRET` and `JWT_REFRESH_SECRET` values through the backend
@@ -103,7 +124,7 @@ written to the server log. Successful requests are logged as structured JSON
 with method, route template, response status and duration. Query strings and
 authorization headers are not logged.
 
-Redis caches only the public membership statistics response. Configure Redis
+Redis caches the membership statistics response. Configure Redis
 using `REDIS_URL` or `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, and
 `REDIS_DB`; `CACHE_TTL` sets the cache lifetime in seconds and
 `CACHE_ENABLED=false` disables caching. A Redis outage is logged and the API

@@ -1,0 +1,52 @@
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import nodemailer from 'nodemailer';
+
+@Injectable()
+export class EmailService {
+  constructor(private readonly configService: ConfigService) {}
+
+  async sendInvitation(email: string, invitationUrl: string): Promise<void> {
+    if (this.configService.get<string>('MAIL_ENABLED') !== 'true') {
+      throw new ServiceUnavailableException(
+        'Email delivery is disabled; configure MAIL_ENABLED and SMTP settings.',
+      );
+    }
+
+    const host = this.configService.get<string>('MAIL_HOST');
+    const port = Number(this.configService.get<string>('MAIL_PORT'));
+    const user = this.configService.get<string>('MAIL_USER');
+    const password = this.configService.get<string>('MAIL_PASSWORD');
+    const fromAddress = this.configService.get<string>('MAIL_FROM');
+
+    if (
+      !host ||
+      !Number.isInteger(port) ||
+      !user ||
+      !password ||
+      !fromAddress
+    ) {
+      throw new ServiceUnavailableException(
+        'Email delivery is enabled but SMTP settings are incomplete.',
+      );
+    }
+
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: this.configService.get<string>('MAIL_SECURE') === 'true',
+      auth: { user, pass: password },
+    });
+
+    const fromName =
+      this.configService.get<string>('MAIL_FROM_NAME') ??
+      'Church Management System';
+    await transporter.sendMail({
+      from: { name: fromName, address: fromAddress },
+      to: email,
+      subject: 'Convite para acessar o sistema da igreja',
+      text: `Você foi convidado para criar sua conta de acesso. Este convite expira em 48 horas. Acesse: ${invitationUrl}`,
+      html: `<p>Você foi convidado para criar sua conta de acesso ao sistema da igreja.</p><p>Este convite expira em 48 horas.</p><p><a href="${invitationUrl}">Criar minha conta</a></p>`,
+    });
+  }
+}

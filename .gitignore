@@ -55,6 +55,7 @@ tmp/
 
 # Database backups
 *.sql
+!migrations/006_create_user_invitations.sql
 *.dump
 backup/
 

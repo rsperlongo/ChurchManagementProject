@@ -17,6 +17,7 @@ Sistema de autenticação JWT completo implementado e testado com sucesso no bac
 ### 1. **Módulo de Autenticação (`AuthModule`)**
 
 **Entidades:**
+
 - ✅ `User` entity com campos completos
   - Autenticação: username, email, password
   - Roles: ADMIN, USER
@@ -27,13 +28,16 @@ Sistema de autenticação JWT completo implementado e testado com sucesso no bac
   - Auditoria: createdAt, updatedAt, createdBy, updatedBy
 
 **DTOs:**
+
 - ✅ `LoginDto` - username e password
-- ✅ `RegisterDto` - username, email, password, personId (opcional)
+- ✅ Convites vinculados a uma pessoa elegível da liderança
   - Validação de senha: mínimo 8 caracteres, uppercase, lowercase, número, caractere especial
 
 **Serviços:**
+
 - ✅ `AuthService` com métodos:
-  - `register()` - criar novo usuário
+  - `createInvitation()` - ADMIN envia convite ao e-mail cadastrado da liderança
+  - `acceptInvitation()` - cria conta ADMIN com convite único e válido por 48 horas
   - `login()` - autenticar e gerar tokens JWT
   - `refreshTokens()` - renovar access token usando refresh token
   - `logout()` - invalidar refresh token
@@ -42,22 +46,28 @@ Sistema de autenticação JWT completo implementado e testado com sucesso no bac
   - `updateRefreshToken()` - atualizar refresh token no banco
 
 **Strategy:**
+
 - ✅ `JwtStrategy` - Passport JWT strategy para validação de tokens
 
 **Guards:**
+
 - ✅ `JwtAuthGuard` - guard global com suporte ao decorator @Public()
 - ✅ `RolesGuard` - guard para verificação de roles (@Roles decorator)
 
 **Decorators:**
+
 - ✅ `@Public()` - marcar rotas como públicas (bypass do JwtAuthGuard)
 - ✅ `@Roles()` - restringir acesso por role (ADMIN, USER)
 - ✅ `@CurrentUser()` - extrair dados do usuário autenticado
 
 **Endpoints:**
+
 ```
-POST   /api/v1/auth/register   - Registrar novo usuário (público)
-POST   /api/v1/auth/login      - Login (público)
-POST   /api/v1/auth/refresh    - Renovar access token (público)
+GET    /api/v1/auth/invitations/eligible-leaders - Listar lideranças (ADMIN)
+POST   /api/v1/auth/invitations - Enviar convite por e-mail (ADMIN)
+POST   /api/v1/auth/invitations/accept - Criar conta com convite (público)
+POST   /api/v1/auth/login      - Login (público; liderança vigente ou admin de teste)
+POST   /api/v1/auth/refresh    - Renovar access token (público; elegibilidade revalidada)
 POST   /api/v1/auth/logout     - Logout (protegido)
 GET    /api/v1/auth/profile    - Perfil do usuário (protegido)
 ```
@@ -67,8 +77,9 @@ GET    /api/v1/auth/profile    - Perfil do usuário (protegido)
 ### 2. **Integração com Core Module**
 
 **Atualizado:**
+
 - ✅ `CoreController` - aplicado JwtAuthGuard e RolesGuard
-- ✅ Rotas públicas: `GET /statistics` (mantida pública)
+- ✅ Estatísticas de membresia disponíveis somente com autenticação
 - ✅ Rotas protegidas: todas as outras (create, list, search, update, delete)
 - ✅ Rota admin-only: `DELETE /persons/:id` (requer role ADMIN)
 - ✅ Uso do decorator `@CurrentUser()` para auditoria
@@ -78,6 +89,7 @@ GET    /api/v1/auth/profile    - Perfil do usuário (protegido)
 ### 3. **Configuração Global**
 
 **Aplicado em `app.module.ts`:**
+
 - ✅ `JwtAuthGuard` como guard global via APP_GUARD
 - ✅ Todas as rotas protegidas por padrão
 - ✅ Rotas públicas devem usar decorator @Public()
@@ -87,6 +99,7 @@ GET    /api/v1/auth/profile    - Perfil do usuário (protegido)
 ### 4. **Database Migration**
 
 **Migration 003:**
+
 - ✅ Tabela `public.users` criada
 - ✅ 5 indexes para performance
 - ✅ Usuário admin padrão inserido:
@@ -101,6 +114,7 @@ GET    /api/v1/auth/profile    - Perfil do usuário (protegido)
 ## 🧪 Testes Realizados
 
 ### ✅ Login com Sucesso
+
 ```bash
 curl -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
@@ -110,6 +124,7 @@ curl -X POST http://localhost:8080/api/v1/auth/login \
 ```
 
 ### ✅ Acesso com Token JWT
+
 ```bash
 curl -X GET http://localhost:8080/api/v1/auth/profile \
   -H "Authorization: Bearer {token}"
@@ -118,6 +133,7 @@ curl -X GET http://localhost:8080/api/v1/auth/profile \
 ```
 
 ### ✅ Acesso Protegido com Token
+
 ```bash
 curl -X GET http://localhost:8080/api/v1/core/persons?limit=3 \
   -H "Authorization: Bearer {token}"
@@ -126,26 +142,11 @@ curl -X GET http://localhost:8080/api/v1/core/persons?limit=3 \
 ```
 
 ### ✅ Acesso Negado sem Token
+
 ```bash
 curl -X GET http://localhost:8080/api/v1/core/persons
 
 # Resposta: 401 Unauthorized
-```
-
-### ✅ Registro de Novo Usuário
-```bash
-curl -X POST http://localhost:8080/api/v1/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username": "testuser", "email": "test@church.com", "password": "Test@123"}'
-
-# Resposta: novo usuário criado com role USER
-```
-
-### ✅ Rota Pública (Statistics)
-```bash
-curl -X GET http://localhost:8080/api/v1/core/persons/statistics
-
-# Resposta: estatísticas (funciona sem token)
 ```
 
 ---
@@ -153,12 +154,16 @@ curl -X GET http://localhost:8080/api/v1/core/persons/statistics
 ## 🔐 Segurança
 
 ### Implementado:
+
 - ✅ **Bcrypt** para hash de senhas (10 rounds)
 - ✅ **JWT** para tokens de acesso (expiração: 24h)
 - ✅ **Refresh Token** para renovação (expiração: 7d)
 - ✅ **Validação de senha forte** (8+ caracteres, uppercase, lowercase, número, especial)
 - ✅ **Guards globais** protegendo todos os endpoints por padrão
 - ✅ **RBAC** (Role-Based Access Control) com 2 roles: ADMIN, USER
+- ✅ **Elegibilidade de acesso**: pastor, presbítero ou diácono com cargo ativo e vigente
+- ✅ **Convites por e-mail** para novas contas ADMIN; sem cadastro público
+- ✅ Conta seed `admin` (`admin@church.com`) mantida como exceção para testes
 - ✅ **Auditoria** de login: lastLoginAt, lastLoginIp
 - ✅ **Status de conta**: ACTIVE, INACTIVE, SUSPENDED
 - ✅ **Sanitização** de dados do usuário (remove password antes de retornar)
@@ -167,10 +172,10 @@ curl -X GET http://localhost:8080/api/v1/core/persons/statistics
 
 ## 📊 Usuários no Sistema
 
-| Username | Email | Password | Role | Status |
-|----------|-------|----------|------|--------|
-| admin | admin@church.com | Admin@123 | ADMIN | ACTIVE |
-| testuser | test@church.com | Test@123 | USER | ACTIVE |
+| Username          | Email                       | Password  | Role   | Status |
+| ----------------- | --------------------------- | --------- | ------ | ------ |
+| admin             | admin@church.com            | Admin@123 | ADMIN  | ACTIVE |
+| _(demais contas)_ | Criadas somente por convite | ADMIN     | ACTIVE |
 
 ---
 
@@ -180,13 +185,15 @@ curl -X GET http://localhost:8080/api/v1/core/persons/statistics
 **URL:** http://localhost:8080  
 **API Prefix:** /api/v1  
 **Swagger Docs:** http://localhost:8080/api/docs  
-**Database:** PostgreSQL 16 - Connected  
+**Database:** PostgreSQL 16 - Connected
 
 **Módulos Implementados:**
+
 - ✅ Core Module (Person entity - 8 endpoints)
 - ✅ Auth Module (User entity - 5 endpoints)
 
 **Total de Endpoints:** 13 rotas
+
 - Públicas: 4 (register, login, refresh, statistics)
 - Protegidas: 9 (profile, persons CRUD, communing, search)
 
@@ -209,12 +216,14 @@ JWT_REFRESH_EXPIRATION=7d
 ## 🔧 Correções Aplicadas
 
 ### TypeScript Compilation Errors:
+
 1. ✅ Fixed `import type { Request }` for isolatedModules compatibility
 2. ✅ Fixed JWT signOptions expiresIn type (string literal instead of variable)
 3. ✅ Fixed refreshToken null assignment with type cast
 4. ✅ Fixed JwtPayload interface (added iat and exp properties)
 
 ### Database:
+
 1. ✅ Corrigido hash da senha do admin no banco de dados
 2. ✅ Atualizado migration 003 com hash correto
 
@@ -225,6 +234,7 @@ JWT_REFRESH_EXPIRATION=7d
 ### Fase 4 - Continuação do Backend (84% pendente)
 
 #### 1. Finance Module (5 entities)
+
 - [ ] `Account` - contas bancárias
 - [ ] `Category` - categorias financeiras
 - [ ] `CostCenter` - centros de custo
@@ -232,16 +242,19 @@ JWT_REFRESH_EXPIRATION=7d
 - [ ] `Budget` - orçamentos
 
 #### 2. Governance Module (4 entities)
+
 - [ ] `Council` - conselhos
 - [ ] `Department` - departamentos
 - [ ] `Ministry` - ministérios
 - [ ] `CouncilMember` - membros do conselho
 
 #### 3. Events Module (2 entities)
+
 - [ ] `Event` - eventos
 - [ ] `EventRegistration` - inscrições em eventos
 
 #### 4. Schedules Module (8 entities)
+
 - [ ] `EbdClass` - classes de EBD
 - [ ] `EbdEnrollment` - matrículas EBD
 - [ ] `EbdAttendance` - presenças EBD
@@ -262,4 +275,4 @@ O módulo de autenticação está **100% funcional** e integrado ao Core module.
 ---
 
 **Desenvolvido por:** Kiro  
-**Data de Conclusão:** 11 de Dezembro de 2026  
+**Data de Conclusão:** 11 de Dezembro de 2026

@@ -16,26 +16,54 @@ import {
 } from '@nestjs/swagger';
 import { AuthService, AuthResponse } from './auth.service';
 import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
+import { AcceptInvitationDto } from './dto/accept-invitation.dto';
+import { CreateInvitationDto } from './dto/create-invitation.dto';
 import { Public } from '../../common/decorators/public.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { User } from '../users/entities/user.entity';
+import { User, UserRole } from '../users/entities/user.entity';
 import type { Request } from 'express';
+import type { EligibleLeader } from './auth.service';
 
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Get('invitations/eligible-leaders')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List leaders eligible for an account invitation' })
+  async findEligibleLeaders(): Promise<EligibleLeader[]> {
+    return this.authService.findEligibleLeaders();
+  }
+
+  @Post('invitations')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Invite a church leader to create an admin account',
+  })
+  @ApiResponse({ status: 201, description: 'Invitation email sent' })
+  async createInvitation(
+    @Body() dto: CreateInvitationDto,
+    @CurrentUser('id') invitedBy: string,
+  ): Promise<{ email: string; expiresAt: Date }> {
+    return this.authService.createInvitation(dto, invitedBy);
+  }
+
   @Public()
-  @Post('register')
-  @ApiOperation({ summary: 'Register a new user' })
-  @ApiResponse({ status: 201, description: 'User registered successfully' })
-  @ApiResponse({ status: 409, description: 'Username or email already exists' })
-  @ApiResponse({ status: 400, description: 'Bad request / Validation error' })
-  async register(@Body() registerDto: RegisterDto): Promise<AuthResponse> {
-    return await this.authService.register(registerDto);
+  @Post('invitations/accept')
+  @ApiOperation({ summary: 'Accept an invitation and create an admin account' })
+  @ApiResponse({ status: 201, description: 'Account created successfully' })
+  async acceptInvitation(
+    @Body() dto: AcceptInvitationDto,
+  ): Promise<{ message: string }> {
+    return this.authService.acceptInvitation(dto);
   }
 
   @Public()

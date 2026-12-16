@@ -25,6 +25,7 @@ jest.mock('../../common/guards/roles.guard', () => ({
 }));
 
 import { ROLES_KEY } from '../../common/decorators/roles.decorator';
+import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
 import { UserRole } from '../users/entities/user.entity';
 import { CoreController } from './core.controller';
 
@@ -41,5 +42,19 @@ describe('CoreController', () => {
     expect(Reflect.getMetadata(ROLES_KEY, createHandler)).toEqual([
       UserRole.ADMIN,
     ]);
+  });
+
+  it('requires authentication to read membership statistics', () => {
+    const statisticsHandler: unknown = Object.getOwnPropertyDescriptor(
+      CoreController.prototype,
+      'getStatistics',
+    )?.value;
+    if (typeof statisticsHandler !== 'function') {
+      throw new Error('Expected the statistics handler to be defined.');
+    }
+
+    expect(
+      Reflect.getMetadata(IS_PUBLIC_KEY, statisticsHandler),
+    ).toBeUndefined();
   });
 });

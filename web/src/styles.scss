@@ -1100,6 +1100,83 @@ a {
   font-size: 11px;
   padding: 11px 14px;
 }
+.invitation-form {
+  max-width: 640px;
+}
+.invitation-actions {
+  margin-top: 2px;
+}
+.invitation-page {
+  align-items: center;
+  background: #f5f7fb;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+.invitation-card {
+  background: white;
+  border: 1px solid #ebeff2;
+  border-radius: 14px;
+  max-width: 440px;
+  padding: 34px;
+  width: 100%;
+}
+.invitation-brand {
+  align-items: center;
+  background: #e8f3f0;
+  border-radius: 10px;
+  color: #438d81;
+  display: flex;
+  height: 42px;
+  justify-content: center;
+  margin-bottom: 25px;
+  width: 42px;
+}
+.invitation-card > .eyebrow,
+.invitation-complete > .eyebrow {
+  color: #4f9588;
+}
+.invitation-card h1 {
+  color: #243740;
+  font-family: Manrope, sans-serif;
+  font-size: 26px;
+  letter-spacing: -0.8px;
+  margin: 8px 0;
+}
+.invitation-description,
+.invitation-complete p {
+  color: #86939b;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+.invitation-accept-form {
+  display: grid;
+}
+.invitation-password-label {
+  margin-top: 17px;
+}
+.invitation-submit {
+  justify-content: center;
+  margin-top: 23px;
+  min-height: 44px;
+}
+.invitation-back-link {
+  color: #4f9588;
+  display: inline-block;
+  font-size: 11px;
+  margin-top: 22px;
+}
+.invitation-complete {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+}
+.invitation-complete > svg {
+  color: #438d81;
+  margin-bottom: 17px;
+}
 .access-denied {
   align-items: center;
   background: #fbfcfd;
@@ -1326,5 +1403,8 @@ a {
   }
   .login-card h2 {
     font-size: 25px;
+  }
+  .invitation-card {
+    padding: 26px 21px;
   }
 }

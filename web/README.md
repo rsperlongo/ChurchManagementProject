@@ -30,10 +30,17 @@ verificação de tipos TypeScript e depois gera os arquivos estáticos em `dist/
 
 ## Acesso
 
-O painel e a área de membros estão disponíveis para `ADMIN` e `USER`. As áreas
-financeira, eventos e escalas são exibidas somente para `ADMIN`, de acordo com
-as permissões aplicadas pelos endpoints NestJS. A validação no frontend melhora
-a navegação, mas a autorização efetiva permanece no backend.
+O acesso é permitido somente a pastores, presbíteros e diáconos com cargo
+vigente. Visitantes, membros comungantes e não comungantes não podem entrar no
+sistema. A conta seed `admin` (`admin@church.com`) é uma exceção mantida para
+testes.
+
+Novas contas são sempre `ADMIN` e só podem ser criadas por convite: um ADMIN
+seleciona uma liderança elegível em `/admin/usuarios`, e a pessoa recebe um
+link no e-mail cadastrado para definir usuário e senha. O convite expira em 48
+horas. A rota pública `/aceitar-convite` conclui a criação da conta; não existe
+cadastro público. O backend valida a elegibilidade no login, na renovação de
+token e em cada requisição protegida.
 
 O cadastro de pessoas (`/membros/novo`) e o de eventos (`/eventos/novo`) também
 são restritos a `ADMIN`. O backend aplica a mesma restrição ao endpoint de

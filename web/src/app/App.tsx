@@ -6,6 +6,16 @@ import { AccessDeniedPage } from '../features/auth/pages/AccessDeniedPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { LoadingScreen } from '../shared/ui/LoadingScreen';
 
+const AcceptInvitationPage = lazy(() =>
+  import('../features/auth/pages/AcceptInvitationPage').then((module) => ({
+    default: module.AcceptInvitationPage,
+  })),
+);
+const AdminUserInvitationsPage = lazy(() =>
+  import('../features/auth/pages/AdminUserInvitationsPage').then((module) => ({
+    default: module.AdminUserInvitationsPage,
+  })),
+);
 const DashboardPage = lazy(() =>
   import('../features/analytics/pages/DashboardPage').then((module) => ({
     default: module.DashboardPage,
@@ -46,9 +56,25 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/aceitar-convite"
+        element={
+          <Suspense fallback={<LoadingScreen />}>
+            <AcceptInvitationPage />
+          </Suspense>
+        }
+      />
       <Route path="/acesso-negado" element={<AccessDeniedPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
+          <Route
+            path="admin/usuarios"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <AdminUserInvitationsPage />
+              </Suspense>
+            }
+          />
           <Route
             index
             element={
