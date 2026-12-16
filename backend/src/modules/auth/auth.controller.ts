@@ -7,6 +7,9 @@ import {
   UseGuards,
   Req,
   Get,
+  Patch,
+  Param,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -25,7 +28,8 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { User, UserRole } from '../users/entities/user.entity';
 import type { Request } from 'express';
-import type { EligibleLeader } from './auth.service';
+import type { EligibleLeader, LeaderAccess } from './auth.service';
+import { SetLeaderAccessDto } from './dto/set-leader-access.dto';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -41,6 +45,15 @@ export class AuthController {
     return this.authService.findEligibleLeaders();
   }
 
+  @Get('invitations/leaders')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List current leaders and their account access' })
+  async findLeadershipAccess(): Promise<LeaderAccess[]> {
+    return this.authService.findLeadershipAccess();
+  }
+
   @Post('invitations')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
@@ -54,6 +67,19 @@ export class AuthController {
     @CurrentUser('id') invitedBy: string,
   ): Promise<{ email: string; expiresAt: Date }> {
     return this.authService.createInvitation(dto, invitedBy);
+  }
+
+  @Patch('invitations/:personId/access')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Enable or revoke a leader account' })
+  async setLeaderAccess(
+    @Param('personId', ParseUUIDPipe) personId: string,
+    @Body() dto: SetLeaderAccessDto,
+    @CurrentUser('id') changedBy: string,
+  ): Promise<LeaderAccess> {
+    return this.authService.setLeaderAccess(personId, dto.enabled, changedBy);
   }
 
   @Public()

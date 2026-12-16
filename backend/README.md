@@ -64,6 +64,14 @@ Event listing, creation, updates, participant management, and cancellation
 require `ADMIN`. `DELETE /api/v1/events/:id` cancels the event by setting its
 status to `CANCELLED`, preserving the event and participant history.
 
+The ADMIN access screen lists current eligible leaders through
+`GET /api/v1/auth/invitations/leaders`.
+`PATCH /api/v1/auth/invitations/:personId/access` enables or revokes an account:
+enabling a leader without an account sends an invitation; disabling cancels
+pending invitations or marks an existing account inactive and clears its
+refresh token. Account status is checked on every authenticated request, so
+revocation invalidates existing access tokens as well.
+
 1. An ADMIN sends an invitation with
    `POST /api/v1/auth/invitations` and a leader's `personId`.
 2. The recipient follows the emailed link and submits their username and

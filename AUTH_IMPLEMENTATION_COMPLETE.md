@@ -64,7 +64,9 @@ Sistema de autenticação JWT completo implementado e testado com sucesso no bac
 
 ```
 GET    /api/v1/auth/invitations/eligible-leaders - Listar lideranças (ADMIN)
+GET    /api/v1/auth/invitations/leaders - Lideranças e estado dos acessos (ADMIN)
 POST   /api/v1/auth/invitations - Enviar convite por e-mail (ADMIN)
+PATCH  /api/v1/auth/invitations/:personId/access - Habilitar/revogar acesso (ADMIN)
 POST   /api/v1/auth/invitations/accept - Criar conta com convite (público)
 POST   /api/v1/auth/login      - Login (público; liderança vigente ou admin de teste)
 POST   /api/v1/auth/refresh    - Renovar access token (público; elegibilidade revalidada)

@@ -95,6 +95,12 @@ Os papéis `ADMIN` e `USER` continuam sendo papéis técnicos. A elegibilidade d
 
 Novas contas são `ADMIN` e só podem ser criadas por convite de um ADMIN. O convite é enviado ao e-mail cadastrado de uma pessoa elegível e permite criar usuário e senha; é de uso único e expira após 48 horas. Não há cadastro público. O frontend oferece o fluxo administrativo em `/admin/usuarios` e a conclusão do convite em `/aceitar-convite`.
 
+Em `/admin/usuarios`, ADMIN consulta todas as lideranças com cargo vigente. O
+toggle envia o convite para quem ainda não possui conta; desligá-lo cancela
+convites pendentes ou desativa uma conta existente. Contas suspensas e o
+próprio acesso do administrador conectado não podem ser alterados por essa
+tela.
+
 Na listagem de membros e visitantes, `USER` pode consultar os cadastros; criar,
 editar e excluir (inativar logicamente, preservando o histórico) são ações
 exclusivas de `ADMIN`. O backend aplica a mesma restrição às operações de

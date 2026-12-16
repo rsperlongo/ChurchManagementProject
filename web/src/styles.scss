@@ -632,6 +632,63 @@ a {
   cursor: wait;
   opacity: 0.55;
 }
+.leadership-access-table {
+  min-width: 720px;
+}
+.access-control {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.access-toggle {
+  cursor: pointer;
+  display: inline-flex;
+  position: relative;
+}
+.access-toggle input {
+  height: 1px;
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+}
+.access-toggle-track {
+  background: #cbd4d8;
+  border-radius: 20px;
+  height: 22px;
+  position: relative;
+  transition: background 0.18s;
+  width: 39px;
+}
+.access-toggle-track::after {
+  background: white;
+  border-radius: 50%;
+  content: '';
+  height: 16px;
+  left: 3px;
+  position: absolute;
+  top: 3px;
+  transition: transform 0.18s;
+  width: 16px;
+}
+.access-toggle input:checked + .access-toggle-track {
+  background: #398f85;
+}
+.access-toggle input:checked + .access-toggle-track::after {
+  transform: translateX(17px);
+}
+.access-toggle input:focus-visible + .access-toggle-track {
+  outline: 2px solid #347f75;
+  outline-offset: 3px;
+}
+.access-toggle input:disabled + .access-toggle-track {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.access-expiry {
+  color: #89949c;
+  font-size: 9px;
+}
 .person-cell {
   align-items: center;
   display: flex;

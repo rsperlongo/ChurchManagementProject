@@ -53,6 +53,28 @@ export interface EligibleLeader {
   email: string;
 }
 
+export type LeaderAccessStatus =
+  | 'ACTIVE'
+  | 'INVITATION_PENDING'
+  | 'USER_ACCOUNT'
+  | 'INACTIVE'
+  | 'SUSPENDED'
+  | 'NO_EMAIL'
+  | 'AVAILABLE';
+
+export interface LeaderAccess {
+  personId: string;
+  fullName: string;
+  email: string | null;
+  roleTypes: EcclesiasticalRole['roleType'][];
+  userId: string | null;
+  userRole: UserRole | null;
+  status: LeaderAccessStatus;
+  enabled: boolean;
+  canToggle: boolean;
+  invitationExpiresAt: Date | null;
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -72,6 +94,19 @@ export class AuthService {
   ) {}
 
   async findEligibleLeaders(): Promise<EligibleLeader[]> {
+    return (await this.findLeadershipAccess())
+      .filter(
+        (leader): leader is LeaderAccess & { email: string } =>
+          leader.status === 'AVAILABLE' && leader.email !== null,
+      )
+      .map((leader) => ({
+        id: leader.personId,
+        fullName: leader.fullName,
+        email: leader.email,
+      }));
+  }
+
+  async findLeadershipAccess(): Promise<LeaderAccess[]> {
     const today = getLocalDateString();
     const roles = await this.roleRepository.find({
       where: {
@@ -80,48 +115,166 @@ export class AuthService {
         startDate: LessThanOrEqual(today),
       },
     });
-    const eligiblePersonIds = [
-      ...new Set(
-        roles
-          .filter((role) => hasCurrentLeadershipRole([role], today))
-          .map((role) => role.personId),
-      ),
-    ];
+    const currentRoles = roles.filter((role) =>
+      hasCurrentLeadershipRole([role], today),
+    );
+    const personIds = [...new Set(currentRoles.map((role) => role.personId))];
+    if (personIds.length === 0) return [];
 
-    if (eligiblePersonIds.length === 0) return [];
-
-    const [persons, linkedUsers, pendingInvitations] = await Promise.all([
-      this.personRepository.find({ where: { id: In(eligiblePersonIds) } }),
+    const [persons, users, pendingInvitations] = await Promise.all([
+      this.personRepository.find({ where: { id: In(personIds) } }),
       this.userRepository.find({
-        select: { personId: true },
-        where: { personId: In(eligiblePersonIds) },
+        select: {
+          id: true,
+          personId: true,
+          email: true,
+          role: true,
+          status: true,
+        },
+        where: { personId: In(personIds) },
       }),
       this.invitationRepository.find({
-        select: { personId: true },
+        select: { personId: true, expiresAt: true },
         where: {
-          personId: In(eligiblePersonIds),
+          personId: In(personIds),
           acceptedAt: IsNull(),
           expiresAt: MoreThan(new Date()),
         },
       }),
     ]);
 
-    const unavailablePersonIds = new Set([
-      ...linkedUsers.map((user) => user.personId),
-      ...pendingInvitations.map((invitation) => invitation.personId),
-    ]);
+    const rolesByPerson = new Map<string, EcclesiasticalRole[]>();
+    for (const role of currentRoles) {
+      const personRoles = rolesByPerson.get(role.personId) ?? [];
+      personRoles.push(role);
+      rolesByPerson.set(role.personId, personRoles);
+    }
 
     return persons
-      .filter(
-        (person) =>
-          person.email?.trim() && !unavailablePersonIds.has(person.id),
-      )
-      .map((person) => ({
-        id: person.id,
-        fullName: person.preferredName || person.fullName,
-        email: person.email!.trim(),
-      }))
+      .map((person): LeaderAccess => {
+        const account = users.find((user) => user.personId === person.id);
+        const invitation = pendingInvitations.find(
+          (item) => item.personId === person.id,
+        );
+        const email = person.email?.trim() || account?.email?.trim() || null;
+        const status: LeaderAccessStatus = account
+          ? account.status === UserStatus.ACTIVE
+            ? account.role === UserRole.ADMIN
+              ? 'ACTIVE'
+              : 'USER_ACCOUNT'
+            : account.status === UserStatus.SUSPENDED
+              ? 'SUSPENDED'
+              : 'INACTIVE'
+          : invitation
+            ? 'INVITATION_PENDING'
+            : email
+              ? 'AVAILABLE'
+              : 'NO_EMAIL';
+        const enabled = status === 'ACTIVE' || status === 'INVITATION_PENDING';
+
+        return {
+          personId: person.id,
+          fullName: person.preferredName || person.fullName,
+          email,
+          roleTypes: [
+            ...new Set(
+              (rolesByPerson.get(person.id) ?? []).map((role) => role.roleType),
+            ),
+          ],
+          userId: account?.id ?? null,
+          userRole: account?.role ?? null,
+          status,
+          enabled,
+          canToggle:
+            status !== 'SUSPENDED' &&
+            (Boolean(account) || Boolean(email) || Boolean(invitation)),
+          invitationExpiresAt: invitation?.expiresAt ?? null,
+        };
+      })
       .sort((left, right) => left.fullName.localeCompare(right.fullName));
+  }
+
+  async setLeaderAccess(
+    personId: string,
+    enabled: boolean,
+    changedBy: string,
+  ): Promise<LeaderAccess> {
+    const leader = (await this.findLeadershipAccess()).find(
+      (item) => item.personId === personId,
+    );
+    if (!leader) {
+      throw new BadRequestException(
+        'The person does not have a current eligible leadership appointment.',
+      );
+    }
+
+    if (enabled) {
+      if (leader.status === 'SUSPENDED') {
+        throw new ConflictException(
+          'A suspended account cannot be re-enabled from this screen.',
+        );
+      }
+
+      if (leader.status === 'ACTIVE') return leader;
+
+      if (leader.userId) {
+        const account = await this.userRepository.findOne({
+          where: { id: leader.userId },
+        });
+        if (!account) {
+          throw new ConflictException(
+            'The linked account changed. Refresh the leadership list and try again.',
+          );
+        }
+
+        await this.emailService.sendAdminAccessEnabled(account.email);
+        account.role = UserRole.ADMIN;
+        account.status = UserStatus.ACTIVE;
+        account.refreshToken = null;
+        await this.userRepository.save(account);
+      } else if (leader.status !== 'INVITATION_PENDING') {
+        await this.createInvitation({ personId }, changedBy);
+      }
+    } else {
+      if (leader.userId === changedBy) {
+        throw new ConflictException(
+          'You cannot disable your own account from this screen.',
+        );
+      }
+
+      if (leader.status !== 'SUSPENDED') {
+        await this.dataSource.transaction(async (manager) => {
+          if (leader.userId) {
+            const users = manager.getRepository(User);
+            const account = await users.findOne({
+              where: { id: leader.userId },
+            });
+            if (account && account.status !== UserStatus.SUSPENDED) {
+              account.status = UserStatus.INACTIVE;
+              account.refreshToken = null;
+              await users.save(account);
+            }
+          }
+
+          await manager
+            .getRepository(UserInvitation)
+            .update(
+              { personId, acceptedAt: IsNull() },
+              { expiresAt: new Date() },
+            );
+        });
+      }
+    }
+
+    const updatedLeader = (await this.findLeadershipAccess()).find(
+      (item) => item.personId === personId,
+    );
+    if (!updatedLeader) {
+      throw new BadRequestException(
+        'The leadership appointment is no longer current.',
+      );
+    }
+    return updatedLeader;
   }
 
   async createInvitation(
