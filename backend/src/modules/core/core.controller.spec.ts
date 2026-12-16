@@ -44,6 +44,20 @@ describe('CoreController', () => {
     ]);
   });
 
+  it('restricts person updates to administrators', () => {
+    const updateHandler: unknown = Object.getOwnPropertyDescriptor(
+      CoreController.prototype,
+      'update',
+    )?.value;
+    if (typeof updateHandler !== 'function') {
+      throw new Error('Expected the update handler to be defined.');
+    }
+
+    expect(Reflect.getMetadata(ROLES_KEY, updateHandler)).toEqual([
+      UserRole.ADMIN,
+    ]);
+  });
+
   it('requires authentication to read membership statistics', () => {
     const statisticsHandler: unknown = Object.getOwnPropertyDescriptor(
       CoreController.prototype,

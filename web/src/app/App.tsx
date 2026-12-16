@@ -100,6 +100,14 @@ export default function App() {
             }
           />
           <Route
+            path="membros/:id/editar"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <MemberRegistrationPage />
+              </Suspense>
+            }
+          />
+          <Route
             path="financeiro"
             element={
               <Suspense fallback={<LoadingScreen />}>
@@ -117,6 +125,14 @@ export default function App() {
           />
           <Route
             path="eventos/novo"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <EventRegistrationPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="eventos/:id/editar"
             element={
               <Suspense fallback={<LoadingScreen />}>
                 <EventRegistrationPage />

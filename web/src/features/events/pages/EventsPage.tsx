@@ -1,7 +1,9 @@
-import { CalendarDays, MapPin, Plus } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { CalendarDays, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { apiRequest } from '../../../shared/api/http-client';
+import { useAuth } from '../../../app/providers/useAuth';
+import { apiRequest, ApiError } from '../../../shared/api/http-client';
 import { queryKeys } from '../../../shared/api/query-keys';
 import type { ChurchEvent } from '../../../shared/types/common.types';
 import {
@@ -18,15 +20,41 @@ const dateFormat = new Intl.DateTimeFormat('pt-BR', {
 });
 
 export function EventsPage() {
+  const { session } = useAuth();
+  const queryClient = useQueryClient();
   const location = useLocation();
-  const createdEventName = (
-    location.state as { createdEventName?: string } | null
-  )?.createdEventName;
+  const routeMessage = location.state as {
+    createdEventName?: string;
+    updatedEventName?: string;
+  } | null;
+  const [actionMessage, setActionMessage] = useState('');
   const result = useQuery({
     queryKey: queryKeys.events.list(),
     queryFn: () => apiRequest<ChurchEvent[]>('/events'),
   });
+  const cancelEvent = useMutation({
+    mutationFn: (event: ChurchEvent) =>
+      apiRequest<ChurchEvent>(`/events/${event.id}`, { method: 'DELETE' }),
+    onSuccess: async (event) => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      setActionMessage(`O evento ${event.name} foi cancelado.`);
+    },
+  });
   const events = result.data ?? [];
+  const isAdmin = session?.user.role === 'ADMIN';
+
+  const confirmCancel = (event: ChurchEvent) => {
+    if (
+      !window.confirm(
+        `Excluir o evento ${event.name}? Ele será marcado como cancelado e seu histórico será preservado.`,
+      )
+    ) {
+      return;
+    }
+
+    setActionMessage('');
+    cancelEvent.mutate(event);
+  };
 
   return (
     <div className="page-stack">
@@ -40,14 +68,33 @@ export function EventsPage() {
           <div className="heading-count">
             <CalendarDays size={17} /> {events.length} eventos
           </div>
-          <Link to="/eventos/novo" className="button button--primary">
-            <Plus size={16} /> Cadastrar evento
-          </Link>
+          {isAdmin && (
+            <Link to="/eventos/novo" className="button button--primary">
+              <Plus size={16} /> Cadastrar evento
+            </Link>
+          )}
         </div>
       </div>
-      {createdEventName && (
+      {routeMessage?.createdEventName && (
         <div className="form-success" role="status">
-          Evento {createdEventName} cadastrado com sucesso.
+          Evento {routeMessage.createdEventName} cadastrado com sucesso.
+        </div>
+      )}
+      {routeMessage?.updatedEventName && (
+        <div className="form-success" role="status">
+          Evento {routeMessage.updatedEventName} atualizado com sucesso.
+        </div>
+      )}
+      {actionMessage && (
+        <div className="form-success" role="status">
+          {actionMessage}
+        </div>
+      )}
+      {cancelEvent.isError && (
+        <div className="form-alert" role="alert">
+          {cancelEvent.error instanceof ApiError
+            ? cancelEvent.error.message
+            : 'Não foi possível cancelar o evento. Tente novamente.'}
         </div>
       )}
       <Panel title="Programação" description="Eventos cadastrados no sistema">
@@ -72,7 +119,7 @@ export function EventsPage() {
                   <span
                     className={`status-pill status-pill--${event.status.toLowerCase()}`}
                   >
-                    {event.status === 'SCHEDULED' ? 'Programado' : event.status}
+                    {eventStatuses[event.status] ?? event.status}
                   </span>
                 </div>
                 <p>
@@ -89,6 +136,30 @@ export function EventsPage() {
                     {event.location}
                   </span>
                 )}
+                {isAdmin && (
+                  <div className="event-card-actions">
+                    <Link
+                      to={`/eventos/${event.id}/editar`}
+                      className="row-action"
+                      aria-label={`Editar ${event.name}`}
+                      title="Editar evento"
+                    >
+                      <Pencil size={15} />
+                    </Link>
+                    {event.status !== 'CANCELLED' && (
+                      <button
+                        type="button"
+                        className="row-action row-action--danger"
+                        aria-label={`Excluir ${event.name}`}
+                        title="Cancelar evento"
+                        onClick={() => confirmCancel(event)}
+                        disabled={cancelEvent.isPending}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    )}
+                  </div>
+                )}
               </article>
             ))}
           </div>
@@ -97,6 +168,14 @@ export function EventsPage() {
     </div>
   );
 }
+
+const eventStatuses: Record<string, string> = {
+  SCHEDULED: 'Programado',
+  CANCELLED: 'Cancelado',
+  COMPLETED: 'Concluído',
+  DRAFT: 'Rascunho',
+  IN_PROGRESS: 'Em andamento',
+};
 
 function formatName(value: string) {
   return value

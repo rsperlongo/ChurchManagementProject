@@ -10,14 +10,27 @@ export interface MembershipStatistics {
   byStatus: Record<string, number>;
 }
 
+export type MembershipStatus =
+  | 'VISITOR'
+  | 'CONGREGANT'
+  | 'NON_COMMUNING'
+  | 'COMMUNING'
+  | 'INACTIVE'
+  | 'TRANSFERRED'
+  | 'EXCLUDED'
+  | 'DECEASED';
+
 export interface Person {
   id: string;
   fullName: string;
   preferredName?: string | null;
+  birthDate?: string | null;
   email?: string | null;
   phone?: string | null;
   mobile?: string | null;
-  membershipStatus: string;
+  membershipStatus: MembershipStatus;
+  dataProcessingConsent?: boolean;
+  publicDirectory?: boolean;
   createdAt: string;
 }
 
@@ -28,7 +41,7 @@ export interface CreatePersonInput {
   phone?: string;
   mobile?: string;
   birthDate?: string;
-  membershipStatus: string;
+  membershipStatus: MembershipStatus;
   dataProcessingConsent: boolean;
   publicDirectory: boolean;
 }
@@ -47,23 +60,25 @@ export interface Transaction {
 export interface ChurchEvent {
   id: string;
   name: string;
-  eventScope: string;
+  eventScope: 'CHURCH' | 'RECANTO';
   eventType?: string | null;
   startDate: string;
+  endDate?: string | null;
   startTime?: string | null;
   location?: string | null;
+  description?: string | null;
   status: string;
 }
 
 export interface CreateChurchEventInput {
   name: string;
   eventScope: 'CHURCH' | 'RECANTO';
-  eventType?: string;
+  eventType?: string | null;
   startDate: string;
-  endDate?: string;
-  startTime?: string;
-  location?: string;
-  description?: string;
+  endDate?: string | null;
+  startTime?: string | null;
+  location?: string | null;
+  description?: string | null;
 }
 
 export interface ServiceSchedule {

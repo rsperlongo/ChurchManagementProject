@@ -56,6 +56,14 @@ The seeded `admin` account (`admin@church.com`) remains available as a test
 account without a linked person or leadership appointment. No public account
 registration endpoint is available.
 
+Authenticated leaders may view people records. Creating, updating, and
+soft-deleting people are restricted to `ADMIN`; deletion marks a record as
+inactive to preserve its history.
+
+Event listing, creation, updates, participant management, and cancellation
+require `ADMIN`. `DELETE /api/v1/events/:id` cancels the event by setting its
+status to `CANCELLED`, preserving the event and participant history.
+
 1. An ADMIN sends an invitation with
    `POST /api/v1/auth/invitations` and a leader's `personId`.
 2. The recipient follows the emailed link and submits their username and

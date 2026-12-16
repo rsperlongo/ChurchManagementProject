@@ -70,13 +70,13 @@ docker-compose ps
 
 Após iniciar o ambiente, os seguintes serviços estarão disponíveis:
 
-| Serviço | URL | Credenciais |
-|---------|-----|-------------|
-| **PostgreSQL** | `localhost:5432` | `church_admin` / `church_secure_password_2024` |
-| **Redis** | `localhost:6379` | Password: `redis_secure_password_2024` |
-| **Adminer** (DB Admin) | http://localhost:8081 | Mesmo do PostgreSQL |
-| **Grafana** | http://localhost:3001 | `admin` / `admin123` |
-| **Prometheus** | http://localhost:9090 | Sem autenticação |
+| Serviço                | URL                   | Credenciais                                    |
+| ---------------------- | --------------------- | ---------------------------------------------- |
+| **PostgreSQL**         | `localhost:5432`      | `church_admin` / `church_secure_password_2024` |
+| **Redis**              | `localhost:6379`      | Password: `redis_secure_password_2024`         |
+| **Adminer** (DB Admin) | http://localhost:8081 | Mesmo do PostgreSQL                            |
+| **Grafana**            | http://localhost:3001 | `admin` / `admin123`                           |
+| **Prometheus**         | http://localhost:9090 | Sem autenticação                               |
 
 ### Comandos Úteis
 
@@ -138,10 +138,12 @@ Para mais detalhes, consulte [ADR-001](./ADR-001.md).
 ### Grafana Dashboards
 
 Acesse http://localhost:3001 e faça login com:
+
 - **Usuário**: admin
 - **Senha**: admin123
 
 Dashboards disponíveis:
+
 - **System Overview**: Status geral dos serviços
 - **PostgreSQL Metrics**: Conexões, queries, performance
 - **Redis Metrics**: Uso de memória, operações, latência
@@ -197,6 +199,7 @@ O PostgreSQL está configurado com os seguintes schemas:
 O sistema possui auditoria nativa através da função `audit.log_changes()` que pode ser aplicada em qualquer tabela através de triggers.
 
 Exemplo:
+
 ```sql
 CREATE TRIGGER audit_trigger
 AFTER INSERT OR UPDATE OR DELETE ON core.persons
@@ -223,6 +226,7 @@ FOR EACH ROW EXECUTE FUNCTION audit.log_changes();
 ### RBAC
 
 O sistema implementa controle de acesso baseado em roles:
+
 - **ADMIN**: Acesso total ao sistema
 - **USER**: Acesso limitado conforme permissões
 

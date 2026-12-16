@@ -12,5 +12,9 @@ export const routePermissions: Record<string, UserRole[]> = {
 };
 
 export function canAccessRoute(path: string, role: UserRole): boolean {
-  return routePermissions[path]?.includes(role) ?? false;
+  const permissions = routePermissions[path];
+  if (permissions) return permissions.includes(role);
+  if (/^\/membros\/[^/]+\/editar$/.test(path)) return role === 'ADMIN';
+  if (/^\/eventos\/[^/]+\/editar$/.test(path)) return role === 'ADMIN';
+  return false;
 }

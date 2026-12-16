@@ -1,9 +1,9 @@
-import { Plus, Search, Users } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/useAuth';
-import { apiRequest } from '../../../shared/api/http-client';
+import { apiRequest, ApiError } from '../../../shared/api/http-client';
 import { queryKeys } from '../../../shared/api/query-keys';
 import type {
   PaginatedResponse,
@@ -29,10 +29,13 @@ const statuses: Record<string, string> = {
 
 export function MembersPage() {
   const { session } = useAuth();
+  const queryClient = useQueryClient();
   const location = useLocation();
-  const createdMemberName = (
-    location.state as { createdMemberName?: string } | null
-  )?.createdMemberName;
+  const routeMessage = location.state as {
+    createdMemberName?: string;
+    updatedMemberName?: string;
+  } | null;
+  const [actionMessage, setActionMessage] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const result = useQuery({
@@ -43,6 +46,34 @@ export function MembersPage() {
       ),
     placeholderData: (previousData) => previousData,
   });
+  const deletePerson = useMutation({
+    mutationFn: (person: Person) =>
+      apiRequest<Person>(`/core/persons/${person.id}`, {
+        method: 'DELETE',
+      }),
+    onSuccess: async (person) => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.membership.all,
+      });
+      setActionMessage(
+        `O cadastro de ${person.preferredName || person.fullName} foi inativado.`,
+      );
+    },
+  });
+
+  const confirmDelete = (person: Person) => {
+    const name = person.preferredName || person.fullName;
+    if (
+      !window.confirm(
+        `Excluir o cadastro de ${name}? O registro será marcado como inativo para preservar o histórico.`,
+      )
+    ) {
+      return;
+    }
+
+    setActionMessage('');
+    deletePerson.mutate(person);
+  };
 
   return (
     <div className="page-stack">
@@ -63,9 +94,26 @@ export function MembersPage() {
           )}
         </div>
       </div>
-      {createdMemberName && (
+      {routeMessage?.createdMemberName && (
         <div className="form-success" role="status">
-          Cadastro de {createdMemberName} realizado com sucesso.
+          Cadastro de {routeMessage.createdMemberName} realizado com sucesso.
+        </div>
+      )}
+      {routeMessage?.updatedMemberName && (
+        <div className="form-success" role="status">
+          Cadastro de {routeMessage.updatedMemberName} atualizado com sucesso.
+        </div>
+      )}
+      {actionMessage && (
+        <div className="form-success" role="status">
+          {actionMessage}
+        </div>
+      )}
+      {deletePerson.isError && (
+        <div className="form-alert" role="alert">
+          {deletePerson.error instanceof ApiError
+            ? deletePerson.error.message
+            : 'Não foi possível excluir o cadastro. Tente novamente.'}
         </div>
       )}
       <Panel
@@ -102,6 +150,7 @@ export function MembersPage() {
                     <th>E-mail</th>
                     <th>Contato</th>
                     <th>Status</th>
+                    {session?.user.role === 'ADMIN' && <th>Ações</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -137,6 +186,33 @@ export function MembersPage() {
                             person.membershipStatus}
                         </span>
                       </td>
+                      {session?.user.role === 'ADMIN' && (
+                        <td className="table-actions">
+                          <Link
+                            to={`/membros/${person.id}/editar`}
+                            className="row-action"
+                            aria-label={`Editar ${person.fullName}`}
+                            title="Editar cadastro"
+                          >
+                            <Pencil size={15} />
+                          </Link>
+                          {person.membershipStatus !== 'INACTIVE' && (
+                            <button
+                              className="row-action row-action--danger"
+                              type="button"
+                              aria-label={`Excluir ${person.fullName}`}
+                              title="Excluir cadastro"
+                              disabled={
+                                deletePerson.isPending &&
+                                deletePerson.variables?.id === person.id
+                              }
+                              onClick={() => confirmDelete(person)}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

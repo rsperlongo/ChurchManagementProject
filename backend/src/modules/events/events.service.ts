@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DeepPartial, Repository } from 'typeorm';
-import { ChurchEvent } from './entities/event.entity';
+import { ChurchEvent, EventStatus } from './entities/event.entity';
 import { EventParticipant } from './entities/event-participant.entity';
 
 @Injectable()
@@ -32,6 +32,11 @@ export class EventsService {
   ): Promise<ChurchEvent> {
     const event = await this.findEvent(id);
     Object.assign(event, dto);
+    return this.events.save(event);
+  }
+  async cancelEvent(id: string): Promise<ChurchEvent> {
+    const event = await this.findEvent(id);
+    event.status = EventStatus.CANCELLED;
     return this.events.save(event);
   }
   findParticipants(eventId: string): Promise<EventParticipant[]> {

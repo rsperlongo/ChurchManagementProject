@@ -121,6 +121,7 @@ export class CoreController {
   }
 
   @Patch(':id')
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Update a person' })
   @ApiResponse({
     status: 200,
@@ -129,6 +130,7 @@ export class CoreController {
   })
   @ApiResponse({ status: 404, description: 'Person not found' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Admin only' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updatePersonDto: UpdatePersonDto,

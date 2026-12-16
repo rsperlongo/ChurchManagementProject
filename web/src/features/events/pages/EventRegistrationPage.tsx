@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, CalendarPlus } from 'lucide-react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { apiRequest, ApiError } from '../../../shared/api/http-client';
 import { queryKeys } from '../../../shared/api/query-keys';
@@ -64,34 +65,61 @@ const eventTypes = [
   { value: 'RETREAT', label: 'Retiro' },
   { value: 'CONFERENCE', label: 'Conferência' },
   { value: 'SPECIAL_EVENT', label: 'Evento especial' },
+  { value: 'WEDDING', label: 'Casamento' },
+  { value: 'FUNERAL', label: 'Funeral' },
+  { value: 'BAPTISM_SERVICE', label: 'Batismo' },
+  { value: 'COMMUNION', label: 'Santa Ceia' },
   { value: 'OTHER', label: 'Outro' },
 ];
 
 export function EventRegistrationPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { id: eventId } = useParams<{ id: string }>();
+  const eventQuery = useQuery({
+    queryKey: queryKeys.events.event(eventId ?? ''),
+    queryFn: () => apiRequest<ChurchEvent>(`/events/${eventId}`),
+    enabled: Boolean(eventId),
+  });
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
     defaultValues,
   });
-  const createEvent = useMutation({
+  useEffect(() => {
+    const event = eventQuery.data;
+    if (!event) return;
+    form.reset({
+      name: event.name,
+      eventScope: event.eventScope,
+      eventType: event.eventType ?? '',
+      startDate: event.startDate.slice(0, 10),
+      endDate: event.endDate?.slice(0, 10) ?? '',
+      startTime: event.startTime?.slice(0, 5) ?? '',
+      location: event.location ?? '',
+      description: event.description ?? '',
+    });
+  }, [eventQuery.data, form]);
+  const saveEvent = useMutation({
     mutationFn: (input: CreateChurchEventInput) =>
-      apiRequest<ChurchEvent>('/events', {
-        method: 'POST',
+      apiRequest<ChurchEvent>(eventId ? `/events/${eventId}` : '/events', {
+        method: eventId ? 'PATCH' : 'POST',
         body: JSON.stringify(input),
       }),
     onSuccess: async (event) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
       navigate('/eventos', {
         replace: true,
-        state: { createdEventName: event.name },
+        state: eventId
+          ? { updatedEventName: event.name }
+          : { createdEventName: event.name },
       });
     },
   });
 
   const onSubmit = form.handleSubmit((values) => {
-    const optionalValue = (value: string) => value.trim() || undefined;
-    createEvent.mutate({
+    const optionalValue = (value: string) =>
+      value.trim() || (eventId ? null : undefined);
+    saveEvent.mutate({
       name: values.name.trim(),
       eventScope: values.eventScope,
       eventType: optionalValue(values.eventType),
@@ -103,15 +131,38 @@ export function EventRegistrationPage() {
     });
   });
 
-  const mutationError = createEvent.error;
+  const mutationError = saveEvent.error;
+
+  if (eventId && eventQuery.isPending) {
+    return <div className="page-loading">Carregando evento...</div>;
+  }
+
+  if (eventId && eventQuery.error) {
+    return (
+      <div className="page-stack">
+        <div className="form-alert" role="alert">
+          {eventQuery.error instanceof ApiError
+            ? eventQuery.error.message
+            : 'Não foi possível carregar o evento.'}
+        </div>
+        <Link to="/eventos" className="button button--subtle">
+          <ArrowLeft size={16} /> Voltar para eventos
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="page-stack">
       <div className="page-heading">
         <div>
           <span className="eyebrow">AGENDA DA COMUNIDADE</span>
-          <h1>Cadastrar evento</h1>
-          <p>Adicione uma programação da igreja ou do Recanto.</p>
+          <h1>{eventId ? 'Editar evento' : 'Cadastrar evento'}</h1>
+          <p>
+            {eventId
+              ? 'Atualize os dados da programação.'
+              : 'Adicione uma programação da igreja ou do Recanto.'}
+          </p>
         </div>
         <Link to="/eventos" className="button button--subtle">
           <ArrowLeft size={16} /> Voltar para eventos
@@ -267,9 +318,13 @@ export function EventRegistrationPage() {
             <button
               type="submit"
               className="button button--primary"
-              disabled={createEvent.isPending}
+              disabled={saveEvent.isPending}
             >
-              {createEvent.isPending ? 'Salvando...' : 'Salvar evento'}
+              {saveEvent.isPending
+                ? 'Salvando...'
+                : eventId
+                  ? 'Salvar alterações'
+                  : 'Salvar evento'}
             </button>
           </footer>
         </form>

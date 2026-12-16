@@ -44,4 +44,7 @@ token e em cada requisição protegida.
 
 O cadastro de pessoas (`/membros/novo`) e o de eventos (`/eventos/novo`) também
 são restritos a `ADMIN`. O backend aplica a mesma restrição ao endpoint de
-criação de pessoas.
+criação de pessoas. Na listagem de pessoas, somente `ADMIN` pode editar ou
+excluir cadastros; a exclusão usa a inativação lógica existente para preservar
+o histórico. Na listagem de eventos, `ADMIN` pode editar e cancelar; cancelar
+marca o evento como cancelado sem apagar o registro nem seus participantes.

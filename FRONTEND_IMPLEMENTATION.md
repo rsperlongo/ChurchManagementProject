@@ -95,6 +95,16 @@ Os papéis `ADMIN` e `USER` continuam sendo papéis técnicos. A elegibilidade d
 
 Novas contas são `ADMIN` e só podem ser criadas por convite de um ADMIN. O convite é enviado ao e-mail cadastrado de uma pessoa elegível e permite criar usuário e senha; é de uso único e expira após 48 horas. Não há cadastro público. O frontend oferece o fluxo administrativo em `/admin/usuarios` e a conclusão do convite em `/aceitar-convite`.
 
+Na listagem de membros e visitantes, `USER` pode consultar os cadastros; criar,
+editar e excluir (inativar logicamente, preservando o histórico) são ações
+exclusivas de `ADMIN`. O backend aplica a mesma restrição às operações de
+escrita.
+
+O cadastro e a manutenção de eventos são exclusivos de `ADMIN`. A listagem
+permite editar eventos e cancelar eventos ativos; o cancelamento marca o evento
+como `CANCELLED`, preservando o registro e seus participantes. As rotas de
+criação, edição e listagem de eventos também exigem `ADMIN` no backend.
+
 O controle deve combinar Role com permissões vindas do backend:
 
 1. Rota Protegida por Autenticação e Papel (ProtectedRoute):
