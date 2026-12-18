@@ -45,19 +45,19 @@ describe('AuthService access eligibility', () => {
     );
   });
 
-  it('allows the seeded test admin without an ecclesiastical role', async () => {
-    const testAdmin = Object.assign(new User(), {
-      id: 'test-admin-id',
-      username: 'admin',
-      email: 'admin@church.com',
+  it('denies an unlinked administrator without an ecclesiastical role', async () => {
+    const unlinkedAdmin = Object.assign(new User(), {
+      id: 'unlinked-admin-id',
+      username: 'unlinked-admin',
+      email: 'unlinked-admin@example.com',
       role: UserRole.ADMIN,
       status: UserStatus.ACTIVE,
     });
-    findUser.mockResolvedValue(testAdmin);
+    findUser.mockResolvedValue(unlinkedAdmin);
 
-    await expect(authService.validateUser(testAdmin.id)).resolves.toBe(
-      testAdmin,
-    );
+    await expect(
+      authService.validateUser(unlinkedAdmin.id),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(findRoles).not.toHaveBeenCalled();
   });
 

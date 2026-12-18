@@ -25,7 +25,8 @@ export class AcceptInvitationDto {
   username!: string;
 
   @ApiProperty({
-    example: 'SecureP@ss123',
+    minLength: 8,
+    maxLength: 100,
     description:
       'Password (min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special)',
   })

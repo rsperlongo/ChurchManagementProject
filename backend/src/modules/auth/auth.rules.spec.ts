@@ -1,6 +1,5 @@
 import { EcclesiasticalRoleType } from '../governance/entities/ecclesiastical-role.entity';
-import { User, UserRole } from '../users/entities/user.entity';
-import { hasCurrentLeadershipRole, isTestAdminAccount } from './auth.rules';
+import { hasCurrentLeadershipRole } from './auth.rules';
 
 describe('leadership access rules', () => {
   const today = '2026-12-15';
@@ -43,22 +42,6 @@ describe('leadership access rules', () => {
         ],
         today,
       ),
-    ).toBe(false);
-  });
-
-  it('keeps only the seeded test admin exempt from a leadership role', () => {
-    const seedAdmin = {
-      username: 'admin',
-      email: 'admin@church.com',
-      role: UserRole.ADMIN,
-      personId: null,
-    } as User;
-    expect(isTestAdminAccount(seedAdmin)).toBe(true);
-    expect(
-      isTestAdminAccount({
-        ...seedAdmin,
-        email: 'other@church.com',
-      }),
     ).toBe(false);
   });
 });

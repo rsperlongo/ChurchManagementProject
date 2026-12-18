@@ -52,9 +52,45 @@ invited person creates an ADMIN account using a unique username and password;
 the invitation is single-use and expires after 48 hours. Visitors,
 congregants, and non-communing members cannot access the system.
 
-The seeded `admin` account (`admin@church.com`) remains available as a test
-account without a linked person or leadership appointment. No public account
+There is no seeded administrator or credential bypass. The first administrator
+must be provisioned through a controlled, one-time operation and linked to an
+eligible person with a current leadership appointment. No public account
 registration endpoint is available.
+
+After importing the initial real person and eligible leadership record, run
+`npm run build && npm run bootstrap:admin` from `backend/` in a trusted
+environment. The command prompts for identity and a hidden password, verifies
+the current leadership appointment, and refuses to run if an active
+administrator already exists. Existing databases may still contain the
+historical seed account; deactivate it before bootstrapping a linked
+administrator. Resetting that account's password alone does not make it
+eligible.
+
+## Production configuration
+
+Use `.env.production.example` only as a variable-name reference. Supply the
+values through the hosting platform's secret store; do not copy secrets into
+the repository or a production `.env` file. Production startup requires
+`DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, both JWT secrets,
+`DB_SSL=true`, `CORS_ORIGIN`, and `REDIS_URL` when the cache is enabled.
+Use independently generated JWT secrets of at least 32 characters.
+PostgreSQL certificate verification is enabled; mount a provider CA bundle
+and set `DB_SSL_CA_PATH` when the provider requires one.
+`DB_SYNCHRONIZE=true` is rejected in production, and Swagger is disabled unless
+explicitly enabled.
+
+The backend image runs as a non-root user. The frontend image serves the SPA
+on port 8080 and proxies `/api/` to `API_UPSTREAM` (defaults to
+`http://backend:8080`). For a different platform, configure that runtime
+upstream and the frontend build's public `VITE_API_URL` accordingly.
+
+GitHub Actions validates migrations against a new PostgreSQL database and
+publishes `ghcr.io/rsperlongo/church-management-backend` and
+`ghcr.io/rsperlongo/church-management-frontend` after successful CI on the
+default branch. These are the current interim registry images; the selected
+AWS ECS target will use ECR after the AWS deployment workflow is configured.
+Migration `002` contains development/demo data and is not applied by the
+production migration check.
 
 Authenticated leaders may view people records. Creating, updating, and
 soft-deleting people are restricted to `ADMIN`; deletion marks a record as

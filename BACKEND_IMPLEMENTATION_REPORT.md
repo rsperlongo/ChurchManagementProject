@@ -146,13 +146,13 @@ API_PREFIX=api/v1
 DB_HOST=localhost
 DB_PORT=5432
 DB_USERNAME=church_admin
-DB_PASSWORD=church_secure_password_2024
+DB_PASSWORD=<inject at runtime from a secret store>
 DB_NAME=church_management
 DB_SYNCHRONIZE=false
 DB_LOGGING=true
 
 # JWT
-JWT_SECRET=your-super-secret-jwt-key-change-in-production-2024
+JWT_SECRET=<inject at runtime from a secret store>
 JWT_EXPIRATION=24h
 
 # CORS

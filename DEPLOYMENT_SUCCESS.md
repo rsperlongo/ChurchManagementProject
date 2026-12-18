@@ -115,16 +115,16 @@ O ambiente de desenvolvimento do Church Management System foi implantado e valid
 
 | Service | URL | Credentials |
 |---------|-----|-------------|
-| **Grafana** | http://localhost:3001 | admin / admin123 |
+| **Grafana** | http://localhost:3001 | Credentials configured in the local `.env` |
 | **Prometheus** | http://localhost:9090 | No authentication |
-| **Adminer** | http://localhost:8081 | church_admin / church_secure_password_2024 |
+| **Adminer** | http://localhost:8081 | Credentials configured in the local `.env` |
 
 ### Database Connections
 
 | Service | Host | Port | Credentials |
 |---------|------|------|-------------|
-| **PostgreSQL** | localhost | 5432 | church_admin / church_secure_password_2024 |
-| **Redis** | localhost | 6379 | Password: redis_secure_password_2024 |
+| **PostgreSQL** | localhost | 5432 | Credentials configured in the local `.env` |
+| **Redis** | localhost | 6379 | Password configured in the local `.env` |
 
 ### Database Details
 ```
@@ -226,8 +226,8 @@ ChurchManagementProject/
 
 ### Automation
 - [x] Makefile with 30+ commands
-- [x] Backup script working
-- [x] Retention policy set (30 days)
+- [x] Backup script encrypts PostgreSQL and uploads archives with age
+- [x] Backup retention configurable (30 days by default)
 - [x] Health checks configured
 
 ### Documentation
@@ -248,7 +248,8 @@ ChurchManagementProject/
 ### Security
 - [x] .env not versioned
 - [x] .gitignore configured
-- [x] Passwords set (development)
+- [x] No default database/JWT credentials in application configuration
+- [x] Production environment template uses runtime-injected secrets
 - [x] Redis authentication enabled
 - [x] PostgreSQL authentication configured
 - [x] Audit logging ready
@@ -273,7 +274,7 @@ ChurchManagementProject/
 | Internal societies module | ✅ Implemented | SAF, UMP, UPA, UCP, boards and memberships |
 | Backend quality | ✅ Implemented | Consistent error responses, structured request logs, Redis statistics cache, Prometheus metrics, unit/E2E coverage and API/auth documentation |
 | Frontend | ✅ Initial implementation | React + TypeScript, authenticated role-aware navigation, member/event registration for admins, membership and finance dashboards, events and schedules views |
-| CI/CD | 🟡 Initial CI configured | GitHub Actions runs backend/frontend lint, tests and builds; image publishing and deployment remain pending |
+| CI/CD | 🟡 CI and image publishing configured | GitHub Actions runs lint, tests, builds and fresh-database migration checks; publishes backend/frontend images to GHCR on successful pushes to the default branch |
 
 ### Immediate Priorities
 
@@ -297,10 +298,27 @@ ChurchManagementProject/
 
 4. **Prepare production and CI/CD**
    - ✅ Add GitHub Actions CI for backend and frontend lint, tests and builds (`.github/workflows/ci.yml`)
-   - Remove development credentials and use an environment-specific secret strategy
-   - Build and publish backend/frontend Docker images (Dockerfiles and registry choice pending)
-   - Configure deployment after selecting the production hosting target
-   - Add migration checks, SSL/TLS and automated backups
+   - ✅ Remove the seeded default administrator and fixed DB/Redis credentials from runtime configuration, scripts and credential documentation
+   - ✅ Add separate development/production environment templates; production DB/JWT values are required at runtime
+   - ✅ Add non-root backend/frontend Docker images and publish to GHCR after CI succeeds on the default branch
+   - ✅ Validate production migrations against an empty PostgreSQL database in CI; development/demo seed migration `002` is excluded
+   - ✅ Require verified PostgreSQL TLS in production; disable TypeORM schema synchronization in production
+   - ✅ Encrypt PostgreSQL and uploads backups with age and apply configurable local retention
+   - ⏳ Configure the AWS ECS deployment pipeline, ECR publishing, secret-store integration and off-site backups after AWS bootstrap and TLS prerequisites are ready
+   - ⏳ Run and document a restore test before production launch
+
+   **Selected target:** AWS ECS Fargate in `sa-east-1`, new Terraform-managed resources, ECR, RDS PostgreSQL and ElastiCache Redis. The current CI still publishes to GHCR; migration to ECR and the AWS deployment workflow have not been configured or run.
+
+   **External action required:** Production ingress is intentionally blocked until a custom domain and ACM certificate are available; no public HTTP-only production listener will be created. Existing databases may contain the historical seeded administrator; this change does not alter existing records. Deactivate that account, then provision the first production administrator through `backend/README.md`, linked to an eligible leader.
+
+### Remaining production actions
+
+1. Provide the custom domain and ACM certificate/validation details before creating public ingress.
+2. Bootstrap the AWS account: create a remote Terraform state bucket and a least-privilege GitHub Actions OIDC role; then configure a protected GitHub Environment and its role/region variables.
+3. Configure the selected host's secret store with database credentials, both JWT secrets, Redis URL, `CORS_ORIGIN`, and any PostgreSQL CA bundle. Do not copy the development `.env`.
+4. Replace the current GHCR publishing path with ECR publishing and configure ECS deployment after AWS infrastructure and TLS are ready.
+5. Configure off-site encrypted backups (or RDS automated backups/PITR with a suitable retention policy), then perform and record an isolated restore test. The age-encrypted Compose backup script only writes local files.
+6. Prepare the first eligible leader/person record, deactivate any historical default admin in existing databases, then run the one-time `bootstrap:admin` command from a trusted environment.
 
 5. **Validate production readiness**
    - Run security review and dependency audit

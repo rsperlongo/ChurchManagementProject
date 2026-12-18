@@ -29,7 +29,6 @@ import {
   eligibleLeadershipRoles,
   getLocalDateString,
   hasCurrentLeadershipRole,
-  isTestAdminAccount,
 } from './auth.rules';
 
 export interface JwtPayload {
@@ -529,7 +528,6 @@ export class AuthService {
   }
 
   private async isAccountEligible(user: User): Promise<boolean> {
-    if (isTestAdminAccount(user)) return true;
     if (!user.personId) return false;
 
     const roles = await this.roleRepository.find({

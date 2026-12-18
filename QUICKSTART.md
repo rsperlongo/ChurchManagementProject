@@ -73,8 +73,7 @@ make db-shell
 # Acesse: http://localhost:8081
 # Sistema: PostgreSQL
 # Servidor: postgres
-# Usuário: church_admin
-# Senha: church_secure_password_2024
+# Usuário, senha e banco: valores configurados no .env local
 # Base: church_management
 ```
 
@@ -92,9 +91,7 @@ PONG
 ### Grafana (Monitoramento)
 
 1. Acesse: http://localhost:3001
-2. Login:
-   - Usuário: `admin`
-   - Senha: `admin123`
+2. Login usando as credenciais do Grafana definidas no `.env` local.
 3. No menu lateral, vá em **Dashboards**
 4. Abra **Church Management - System Overview**
 

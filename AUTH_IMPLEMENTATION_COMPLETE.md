@@ -104,12 +104,9 @@ GET    /api/v1/auth/profile    - Perfil do usuário (protegido)
 
 - ✅ Tabela `public.users` criada
 - ✅ 5 indexes para performance
-- ✅ Usuário admin padrão inserido:
-  - **Username**: `admin`
-  - **Email**: `admin@church.com`
-  - **Password**: `Admin@123`
-  - **Role**: ADMIN
-  - **Status**: ACTIVE
+- ✅ Nenhum usuário ou senha padrão é criado pela migration
+- ⚠️ Bancos já migrados podem ainda conter a conta seed histórica; revise-a,
+  desative-a ou redefina sua senha antes de expor qualquer ambiente
 
 ---
 
@@ -120,7 +117,7 @@ GET    /api/v1/auth/profile    - Perfil do usuário (protegido)
 ```bash
 curl -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username": "admin", "password": "Admin@123"}'
+  -d '{"username": "<configured-username>", "password": "<provided-at-runtime>"}'
 
 # Resposta: accessToken, refreshToken, dados do usuário
 ```
@@ -165,7 +162,7 @@ curl -X GET http://localhost:8080/api/v1/core/persons
 - ✅ **RBAC** (Role-Based Access Control) com 2 roles: ADMIN, USER
 - ✅ **Elegibilidade de acesso**: pastor, presbítero ou diácono com cargo ativo e vigente
 - ✅ **Convites por e-mail** para novas contas ADMIN; sem cadastro público
-- ✅ Conta seed `admin` (`admin@church.com`) mantida como exceção para testes
+- ✅ Não há conta seed nem exceção para administrador sem vínculo elegível
 - ✅ **Auditoria** de login: lastLoginAt, lastLoginIp
 - ✅ **Status de conta**: ACTIVE, INACTIVE, SUSPENDED
 - ✅ **Sanitização** de dados do usuário (remove password antes de retornar)
@@ -174,10 +171,10 @@ curl -X GET http://localhost:8080/api/v1/core/persons
 
 ## 📊 Usuários no Sistema
 
-| Username          | Email                       | Password  | Role   | Status |
-| ----------------- | --------------------------- | --------- | ------ | ------ |
-| admin             | admin@church.com            | Admin@123 | ADMIN  | ACTIVE |
-| _(demais contas)_ | Criadas somente por convite | ADMIN     | ACTIVE |
+| Conta | Provisionamento | Role | Status |
+| ----- | --------------- | ---- | ------ |
+| Primeira conta administrativa | Operação única controlada, vinculada a uma liderança elegível | ADMIN | ACTIVE |
+| Contas seguintes | Criadas somente por convite | ADMIN | ACTIVE |
 
 ---
 
@@ -207,9 +204,9 @@ curl -X GET http://localhost:8080/api/v1/core/persons
 
 ```env
 # JWT Configuration
-JWT_SECRET=your-super-secret-jwt-key-change-in-production-2024
+JWT_SECRET=<injected-from-secret-store>
 JWT_EXPIRATION=24h
-JWT_REFRESH_SECRET=your-super-secret-refresh-key-change-in-production-2024
+JWT_REFRESH_SECRET=<injected-from-secret-store>
 JWT_REFRESH_EXPIRATION=7d
 ```
 
