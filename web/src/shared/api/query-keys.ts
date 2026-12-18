@@ -1,4 +1,9 @@
 export const queryKeys = {
+  auth: {
+    all: ['auth'] as const,
+    leadershipAccess: () =>
+      [...queryKeys.auth.all, 'leadership-access'] as const,
+  },
   membership: {
     all: ['membership'] as const,
     statistics: () => [...queryKeys.membership.all, 'statistics'] as const,

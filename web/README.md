@@ -42,6 +42,12 @@ horas. A rota pública `/aceitar-convite` conclui a criação da conta; não exi
 cadastro público. O backend valida a elegibilidade no login, na renovação de
 token e em cada requisição protegida.
 
+Em `/admin/usuarios`, ADMIN consulta todas as lideranças com cargo vigente.
+O toggle envia o convite por e-mail quando a pessoa ainda não tem conta;
+desligá-lo cancela convites pendentes ou desativa uma conta já criada. Contas
+suspensas e o próprio acesso do administrador conectado não podem ser
+reativados/desativados por essa tela.
+
 O cadastro de pessoas (`/membros/novo`) e o de eventos (`/eventos/novo`) também
 são restritos a `ADMIN`. O backend aplica a mesma restrição ao endpoint de
 criação de pessoas. Na listagem de pessoas, somente `ADMIN` pode editar ou

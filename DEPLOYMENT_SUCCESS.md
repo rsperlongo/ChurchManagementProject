@@ -273,7 +273,7 @@ ChurchManagementProject/
 | Internal societies module | ✅ Implemented | SAF, UMP, UPA, UCP, boards and memberships |
 | Backend quality | ✅ Implemented | Consistent error responses, structured request logs, Redis statistics cache, Prometheus metrics, unit/E2E coverage and API/auth documentation |
 | Frontend | ✅ Initial implementation | React + TypeScript, authenticated role-aware navigation, member/event registration for admins, membership and finance dashboards, events and schedules views |
-| CI/CD | ⏳ Pending | Automated build, tests, images and deployment |
+| CI/CD | 🟡 Initial CI configured | GitHub Actions runs backend/frontend lint, tests and builds; image publishing and deployment remain pending |
 
 ### Immediate Priorities
 
@@ -296,9 +296,10 @@ ChurchManagementProject/
    - ✅ Integrate finance charts and membership indicators
 
 4. **Prepare production and CI/CD**
+   - ✅ Add GitHub Actions CI for backend and frontend lint, tests and builds (`.github/workflows/ci.yml`)
    - Remove development credentials and use an environment-specific secret strategy
-   - Configure GitHub Actions or an equivalent pipeline
-   - Build and publish backend/frontend Docker images
+   - Build and publish backend/frontend Docker images (Dockerfiles and registry choice pending)
+   - Configure deployment after selecting the production hosting target
    - Add migration checks, SSL/TLS and automated backups
 
 5. **Validate production readiness**

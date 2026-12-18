@@ -7,6 +7,29 @@ export class EmailService {
   constructor(private readonly configService: ConfigService) {}
 
   async sendInvitation(email: string, invitationUrl: string): Promise<void> {
+    await this.sendMail(
+      email,
+      'Convite para acessar o sistema da igreja',
+      `Você foi convidado para criar sua conta de acesso. Este convite expira em 48 horas. Acesse: ${invitationUrl}`,
+      `<p>Você foi convidado para criar sua conta de acesso ao sistema da igreja.</p><p>Este convite expira em 48 horas.</p><p><a href="${invitationUrl}">Criar minha conta</a></p>`,
+    );
+  }
+
+  async sendAdminAccessEnabled(email: string): Promise<void> {
+    await this.sendMail(
+      email,
+      'Acesso administrativo habilitado',
+      'Seu acesso administrativo ao sistema da igreja foi habilitado. Você já pode entrar com sua conta existente.',
+      '<p>Seu acesso administrativo ao sistema da igreja foi habilitado.</p><p>Você já pode entrar com sua conta existente.</p>',
+    );
+  }
+
+  private async sendMail(
+    email: string,
+    subject: string,
+    text: string,
+    html: string,
+  ): Promise<void> {
     if (this.configService.get<string>('MAIL_ENABLED') !== 'true') {
       throw new ServiceUnavailableException(
         'Email delivery is disabled; configure MAIL_ENABLED and SMTP settings.',
@@ -37,16 +60,15 @@ export class EmailService {
       secure: this.configService.get<string>('MAIL_SECURE') === 'true',
       auth: { user, pass: password },
     });
-
     const fromName =
       this.configService.get<string>('MAIL_FROM_NAME') ??
       'Church Management System';
     await transporter.sendMail({
       from: { name: fromName, address: fromAddress },
       to: email,
-      subject: 'Convite para acessar o sistema da igreja',
-      text: `Você foi convidado para criar sua conta de acesso. Este convite expira em 48 horas. Acesse: ${invitationUrl}`,
-      html: `<p>Você foi convidado para criar sua conta de acesso ao sistema da igreja.</p><p>Este convite expira em 48 horas.</p><p><a href="${invitationUrl}">Criar minha conta</a></p>`,
+      subject,
+      text,
+      html,
     });
   }
 }
