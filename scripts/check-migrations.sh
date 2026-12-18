@@ -3,6 +3,10 @@ set -euo pipefail
 
 : "${DATABASE_URL:?DATABASE_URL must point to a disposable PostgreSQL database}"
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
+
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
 
 # Migration 002 contains development/demo data and is intentionally excluded.
