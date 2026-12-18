@@ -151,7 +151,7 @@ Commit: e360c799eda31299e1a21c9c4054af28750ded35
 ```
 URL: http://localhost:3001
 Username: admin
-Password: admin123
+Password: configured in the untracked local `.env`
 ```
 
 ---
@@ -314,11 +314,11 @@ Persistence: AOF enabled
 
 | Service | URL | Credentials |
 |---------|-----|-------------|
-| **Grafana** | http://localhost:3001 | admin / admin123 |
+| **Grafana** | http://localhost:3001 | Credentials configured in the untracked local `.env` |
 | **Prometheus** | http://localhost:9090 | No auth |
-| **Adminer** | http://localhost:8081 | church_admin / church_secure_password_2024 |
-| **PostgreSQL** | localhost:5432 | church_admin / church_secure_password_2024 |
-| **Redis** | localhost:6379 | redis_secure_password_2024 |
+| **Adminer** | http://localhost:8081 | Values configured in the untracked local `.env` |
+| **PostgreSQL** | localhost:5432 | Values configured in the untracked local `.env` |
+| **Redis** | localhost:6379 | Value configured in the untracked local `.env` |
 
 ---
 

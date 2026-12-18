@@ -20,7 +20,7 @@ datasources:
     database: church_management
     user: church_admin
     secureJsonData:
-      password: church_secure_password_2024
+      password: ${POSTGRES_PASSWORD}
     jsonData:
       sslmode: 'disable'
       maxOpenConns: 10

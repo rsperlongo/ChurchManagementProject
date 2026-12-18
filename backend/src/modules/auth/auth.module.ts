@@ -32,6 +32,16 @@ import { EmailService } from './email.service';
             'JWT_SECRET and JWT_REFRESH_SECRET must be configured',
           );
         }
+        if (
+          process.env.NODE_ENV === 'production' &&
+          (secret.length < 32 ||
+            refreshSecret.length < 32 ||
+            secret === refreshSecret)
+        ) {
+          throw new Error(
+            'Production JWT secrets must be distinct and at least 32 characters long',
+          );
+        }
 
         return {
           secret,

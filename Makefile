@@ -1,7 +1,9 @@
+SHELL := /bin/bash
+
 .PHONY: help up down restart logs status clean backup restore db-shell redis-shell ps build
 
 # Variables
-DOCKER_COMPOSE = docker-compose
+DOCKER_COMPOSE = docker compose
 PROJECT_NAME = church-management
 
 # Colors for output
@@ -50,7 +52,7 @@ status: ## Check status of all services
 	@echo "$(GREEN)Available Services:$(NC)"
 	@echo "  - PostgreSQL: localhost:5432"
 	@echo "  - Redis: localhost:6379"
-	@echo "  - Grafana: http://localhost:3001 (admin/admin123)"
+	@echo "  - Grafana: http://localhost:3001 (credentials from .env)"
 	@echo "  - Prometheus: http://localhost:9090"
 	@echo "  - Adminer: http://localhost:8081"
 
@@ -75,50 +77,47 @@ logs-prometheus: ## Show Prometheus logs
 
 db-shell: ## Access PostgreSQL shell
 	@echo "$(GREEN)Connecting to PostgreSQL...$(NC)"
-	$(DOCKER_COMPOSE) exec postgres psql -U church_admin -d church_management
+	$(DOCKER_COMPOSE) exec postgres sh -ec 'PGPASSWORD="$$POSTGRES_PASSWORD" psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
 
 db-create: ## Create database (if not exists)
-	$(DOCKER_COMPOSE) exec postgres createdb -U church_admin church_management || true
+	$(DOCKER_COMPOSE) exec postgres sh -ec 'PGPASSWORD="$$POSTGRES_PASSWORD" createdb -U "$$POSTGRES_USER" "$$POSTGRES_DB"' || true
 
 db-drop: ## Drop database (DANGEROUS!)
 	@echo "$(RED)⚠️  WARNING: This will delete all data!$(NC)"
 	@read -p "Are you sure? [y/N] " -n 1 -r; \
 	echo; \
 	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
-		$(DOCKER_COMPOSE) exec postgres dropdb -U church_admin church_management; \
+		$(DOCKER_COMPOSE) exec postgres sh -ec 'PGPASSWORD="$$POSTGRES_PASSWORD" dropdb -U "$$POSTGRES_USER" "$$POSTGRES_DB"'; \
 		echo "$(GREEN)Database dropped!$(NC)"; \
 	else \
 		echo "$(YELLOW)Operation cancelled.$(NC)"; \
 	fi
 
 backup: ## Backup PostgreSQL database
-	@echo "$(GREEN)Creating database backup...$(NC)"
-	@mkdir -p ./backups
-	@$(DOCKER_COMPOSE) exec -T postgres pg_dump -U church_admin -d church_management > ./backups/backup_$$(date +%Y%m%d_%H%M%S).sql
-	@echo "$(GREEN)Backup created in ./backups/$(NC)"
+	@bash scripts/backup.sh
 
-restore: ## Restore PostgreSQL database (use: make restore BACKUP_FILE=backup.sql)
-	@if [ -z "$(BACKUP_FILE)" ]; then \
-		echo "$(RED)Error: Please specify BACKUP_FILE$(NC)"; \
-		echo "Usage: make restore BACKUP_FILE=./backups/backup.sql"; \
+restore: ## Restore an encrypted PostgreSQL backup
+	@if [ -z "$(BACKUP_FILE)" ] || [ -z "$(AGE_IDENTITY_FILE)" ]; then \
+		echo "$(RED)Error: specify BACKUP_FILE and AGE_IDENTITY_FILE$(NC)"; \
+		echo "Usage: make restore BACKUP_FILE=./backups/postgres.dump.age AGE_IDENTITY_FILE=$(HOME)/.config/age/keys.txt"; \
 		exit 1; \
 	fi
-	@echo "$(YELLOW)Restoring database from $(BACKUP_FILE)...$(NC)"
-	@cat $(BACKUP_FILE) | $(DOCKER_COMPOSE) exec -T postgres psql -U church_admin -d church_management
+	@echo "$(YELLOW)Restoring encrypted database backup...$(NC)"
+	@set -o pipefail; age --decrypt --identity "$(AGE_IDENTITY_FILE)" "$(BACKUP_FILE)" | $(DOCKER_COMPOSE) exec -T postgres sh -ec 'PGPASSWORD="$$POSTGRES_PASSWORD" pg_restore --clean --if-exists --no-owner --no-acl -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -'
 	@echo "$(GREEN)Database restored successfully!$(NC)"
 
 ##@ Redis
 
 redis-shell: ## Access Redis CLI
 	@echo "$(GREEN)Connecting to Redis...$(NC)"
-	$(DOCKER_COMPOSE) exec redis redis-cli -a redis_secure_password_2024
+	$(DOCKER_COMPOSE) exec redis sh -ec 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli'
 
 redis-flush: ## Flush all Redis data (DANGEROUS!)
 	@echo "$(RED)⚠️  WARNING: This will delete all cached data!$(NC)"
 	@read -p "Are you sure? [y/N] " -n 1 -r; \
 	echo; \
 	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
-		$(DOCKER_COMPOSE) exec redis redis-cli -a redis_secure_password_2024 FLUSHALL; \
+		$(DOCKER_COMPOSE) exec redis sh -ec 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli FLUSHALL'; \
 		echo "$(GREEN)Redis flushed!$(NC)"; \
 	else \
 		echo "$(YELLOW)Operation cancelled.$(NC)"; \
@@ -191,7 +190,7 @@ info: ## Show system information
 	@docker --version
 	@echo ""
 	@echo "Docker Compose version:"
-	@docker-compose --version
+	@docker compose version
 	@echo ""
 	@echo "Project: $(PROJECT_NAME)"
 	@echo ""
@@ -200,4 +199,4 @@ info: ## Show system information
 
 env: ## Show environment variables (without sensitive data)
 	@echo "$(GREEN)Environment Configuration:$(NC)"
-	@grep -v "PASSWORD\|SECRET\|KEY" .env || echo "No .env file found"
+	@if [ -f .env ]; then echo ".env exists; values are intentionally not displayed"; else echo "No .env file found"; fi

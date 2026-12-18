@@ -529,7 +529,12 @@ export class AuthService {
   }
 
   private async isAccountEligible(user: User): Promise<boolean> {
-    if (isTestAdminAccount(user)) return true;
+    if (
+      this.configService.get<boolean>('app.allowTestAdmin') === true &&
+      isTestAdminAccount(user)
+    ) {
+      return true;
+    }
     if (!user.personId) return false;
 
     const roles = await this.roleRepository.find({

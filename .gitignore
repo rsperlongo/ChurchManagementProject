@@ -55,9 +55,11 @@ tmp/
 
 # Database backups
 *.sql
-!migrations/006_create_user_invitations.sql
+!migrations/*.sql
+!docker/postgres/init.sql
 *.dump
 backup/
+backups/
 
 # OS files
 Thumbs.db

@@ -32,8 +32,8 @@ verificação de tipos TypeScript e depois gera os arquivos estáticos em `dist/
 
 O acesso é permitido somente a pastores, presbíteros e diáconos com cargo
 vigente. Visitantes, membros comungantes e não comungantes não podem entrar no
-sistema. A conta seed `admin` (`admin@church.com`) é uma exceção mantida para
-testes.
+sistema. Não existe conta seed nem exceção de autenticação para usuário
+administrador sem vínculo eclesiástico.
 
 Novas contas são sempre `ADMIN` e só podem ser criadas por convite: um ADMIN
 seleciona uma liderança elegível em `/admin/usuarios`, e a pessoa recebe um

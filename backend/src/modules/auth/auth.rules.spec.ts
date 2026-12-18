@@ -46,19 +46,26 @@ describe('leadership access rules', () => {
     ).toBe(false);
   });
 
-  it('keeps only the seeded test admin exempt from a leadership role', () => {
-    const seedAdmin = {
-      username: 'admin',
-      email: 'admin@church.com',
-      role: UserRole.ADMIN,
-      personId: null,
-    } as User;
-    expect(isTestAdminAccount(seedAdmin)).toBe(true);
+  it('recognizes only the unlinked admin test account', () => {
     expect(
-      isTestAdminAccount({
-        ...seedAdmin,
-        email: 'other@church.com',
-      }),
+      isTestAdminAccount(
+        Object.assign(new User(), {
+          username: 'admin',
+          email: 'admin@church.com',
+          role: UserRole.ADMIN,
+          personId: null,
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isTestAdminAccount(
+        Object.assign(new User(), {
+          username: 'admin',
+          email: 'admin@church.com',
+          role: UserRole.ADMIN,
+          personId: 'linked-person-id',
+        }),
+      ),
     ).toBe(false);
   });
 });

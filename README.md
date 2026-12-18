@@ -72,10 +72,10 @@ Após iniciar o ambiente, os seguintes serviços estarão disponíveis:
 
 | Serviço                | URL                   | Credenciais                                    |
 | ---------------------- | --------------------- | ---------------------------------------------- |
-| **PostgreSQL**         | `localhost:5432`      | `church_admin` / `church_secure_password_2024` |
-| **Redis**              | `localhost:6379`      | Password: `redis_secure_password_2024`         |
-| **Adminer** (DB Admin) | http://localhost:8081 | Mesmo do PostgreSQL                            |
-| **Grafana**            | http://localhost:3001 | `admin` / `admin123`                           |
+| **PostgreSQL**         | `localhost:5432`      | Valores configurados no `.env` local |
+| **Redis**              | `localhost:6379`      | Valor configurado no `.env` local |
+| **Adminer** (DB Admin) | http://localhost:8081 | Mesmo do PostgreSQL |
+| **Grafana**            | http://localhost:3001 | Valores configurados no `.env` local |
 | **Prometheus**         | http://localhost:9090 | Sem autenticação                               |
 
 ### Comandos Úteis
@@ -139,8 +139,7 @@ Para mais detalhes, consulte [ADR-001](./ADR-001.md).
 
 Acesse http://localhost:3001 e faça login com:
 
-- **Usuário**: admin
-- **Senha**: admin123
+Use as credenciais do Grafana definidas no `.env` local.
 
 Dashboards disponíveis:
 

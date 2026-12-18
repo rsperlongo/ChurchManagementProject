@@ -91,7 +91,7 @@ modais de inscrição do Recanto, abas ativas e busca local.
 
 # 5. Controle de Rotas e Visibilidade para ADMIN e USER
 
-Os papéis `ADMIN` e `USER` continuam sendo papéis técnicos. A elegibilidade de acesso é validada pelo backend e exige cargo eclesiástico ativo e vigente de pastor (titular ou auxiliar), presbítero ou diácono. Visitantes, membros comungantes e não comungantes não podem acessar o sistema. A conta seed `admin` (`admin@church.com`) é mantida como exceção exclusiva de teste.
+Os papéis `ADMIN` e `USER` continuam sendo papéis técnicos. A elegibilidade de acesso é validada pelo backend e exige cargo eclesiástico ativo e vigente de pastor (titular ou auxiliar), presbítero ou diácono. Visitantes, membros comungantes e não comungantes não podem acessar o sistema. Não há conta seed nem exceção para administrador sem vínculo eclesiástico.
 
 Novas contas são `ADMIN` e só podem ser criadas por convite de um ADMIN. O convite é enviado ao e-mail cadastrado de uma pessoa elegível e permite criar usuário e senha; é de uso único e expira após 48 horas. Não há cadastro público. O frontend oferece o fluxo administrativo em `/admin/usuarios` e a conclusão do convite em `/aceitar-convite`.
 

@@ -56,7 +56,7 @@ Checklist completo para garantir que o ambiente está configurado corretamente.
 
 - [ ] Container `church-grafana` rodando
 - [ ] Interface acessível (http://localhost:3001)
-- [ ] Login funcionando (admin/admin123)
+- [ ] Login do Grafana funcionando com credenciais definidas no `.env` local
 - [ ] Datasource Prometheus configurado
 - [ ] Datasource PostgreSQL configurado
 - [ ] Dashboard "System Overview" carregado
