@@ -3,6 +3,7 @@ import { registerAs } from '@nestjs/config';
 export default registerAs('app', () => {
   const nodeEnv = process.env.NODE_ENV || 'development';
   const redisUrl = process.env.REDIS_URL;
+  const allowTestAdmin = process.env.ALLOW_TEST_ADMIN === 'true';
   const corsOrigins = process.env.CORS_ORIGIN?.split(',').map((origin) =>
     origin.trim(),
   );
@@ -17,9 +18,13 @@ export default registerAs('app', () => {
   ) {
     throw new Error('REDIS_URL must be configured when cache is enabled');
   }
+  if (nodeEnv === 'production' && allowTestAdmin) {
+    throw new Error('ALLOW_TEST_ADMIN must be false in production');
+  }
 
   return {
     nodeEnv,
+    allowTestAdmin,
     port: parseInt(process.env.PORT || '8080', 10),
     apiPrefix: process.env.API_PREFIX || 'api/v1',
     cache: {

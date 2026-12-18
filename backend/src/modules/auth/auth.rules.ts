@@ -1,4 +1,5 @@
 import { EcclesiasticalRoleType } from '../governance/entities/ecclesiastical-role.entity';
+import { User, UserRole } from '../users/entities/user.entity';
 
 export const eligibleLeadershipRoles: EcclesiasticalRoleType[] = [
   EcclesiasticalRoleType.SENIOR_PASTOR,
@@ -31,5 +32,14 @@ export function hasCurrentLeadershipRole(
       eligibleLeadershipRoles.includes(role.roleType) &&
       role.startDate <= today &&
       (!role.endDate || role.endDate >= today),
+  );
+}
+
+export function isTestAdminAccount(user: User): boolean {
+  return (
+    user.role === UserRole.ADMIN &&
+    user.username === 'admin' &&
+    user.email.toLowerCase() === 'admin@church.com' &&
+    !user.personId
   );
 }

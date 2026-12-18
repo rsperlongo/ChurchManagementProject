@@ -23,6 +23,7 @@ import { EmailService } from './email.service';
 describe('AuthService access eligibility', () => {
   const findUser = jest.fn<() => Promise<User | null>>();
   const findRoles = jest.fn<() => Promise<EcclesiasticalRole[]>>();
+  const getConfig = jest.fn<() => boolean | undefined>();
   const userRepository = {
     findOne: findUser,
   } as unknown as Repository<User>;
@@ -33,6 +34,7 @@ describe('AuthService access eligibility', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    getConfig.mockReset();
     authService = new AuthService(
       userRepository,
       {} as Repository<Person>,
@@ -40,7 +42,7 @@ describe('AuthService access eligibility', () => {
       {} as Repository<UserInvitation>,
       {} as DataSource,
       {} as JwtService,
-      {} as ConfigService,
+      { get: getConfig } as unknown as ConfigService,
       {} as EmailService,
     );
   });
@@ -58,6 +60,23 @@ describe('AuthService access eligibility', () => {
     await expect(
       authService.validateUser(unlinkedAdmin.id),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(findRoles).not.toHaveBeenCalled();
+  });
+
+  it('allows the unlinked test admin only when explicitly enabled', async () => {
+    const testAdmin = Object.assign(new User(), {
+      id: 'test-admin-id',
+      username: 'admin',
+      email: 'admin@church.com',
+      role: UserRole.ADMIN,
+      status: UserStatus.ACTIVE,
+    });
+    findUser.mockResolvedValue(testAdmin);
+    getConfig.mockReturnValue(true);
+
+    await expect(authService.validateUser(testAdmin.id)).resolves.toBe(
+      testAdmin,
+    );
     expect(findRoles).not.toHaveBeenCalled();
   });
 

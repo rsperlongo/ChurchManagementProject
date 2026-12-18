@@ -1,5 +1,6 @@
 import { EcclesiasticalRoleType } from '../governance/entities/ecclesiastical-role.entity';
-import { hasCurrentLeadershipRole } from './auth.rules';
+import { User, UserRole } from '../users/entities/user.entity';
+import { hasCurrentLeadershipRole, isTestAdminAccount } from './auth.rules';
 
 describe('leadership access rules', () => {
   const today = '2026-12-15';
@@ -41,6 +42,29 @@ describe('leadership access rules', () => {
           },
         ],
         today,
+      ),
+    ).toBe(false);
+  });
+
+  it('recognizes only the unlinked admin test account', () => {
+    expect(
+      isTestAdminAccount(
+        Object.assign(new User(), {
+          username: 'admin',
+          email: 'admin@church.com',
+          role: UserRole.ADMIN,
+          personId: null,
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isTestAdminAccount(
+        Object.assign(new User(), {
+          username: 'admin',
+          email: 'admin@church.com',
+          role: UserRole.ADMIN,
+          personId: 'linked-person-id',
+        }),
       ),
     ).toBe(false);
   });

@@ -52,10 +52,10 @@ invited person creates an ADMIN account using a unique username and password;
 the invitation is single-use and expires after 48 hours. Visitors,
 congregants, and non-communing members cannot access the system.
 
-There is no seeded administrator or credential bypass. The first administrator
-must be provisioned through a controlled, one-time operation and linked to an
-eligible person with a current leadership appointment. No public account
-registration endpoint is available.
+Production has no seeded administrator or credential bypass. Its first
+administrator must be provisioned through a controlled, one-time operation
+and linked to an eligible person with a current leadership appointment. No
+public account registration endpoint is available.
 
 After importing the initial real person and eligible leadership record, run
 `npm run build && npm run bootstrap:admin` from `backend/` in a trusted
@@ -65,6 +65,14 @@ administrator already exists. Existing databases may still contain the
 historical seed account; deactivate it before bootstrapping a linked
 administrator. Resetting that account's password alone does not make it
 eligible.
+
+For local development/testing only, the unlinked `admin` account can be
+enabled explicitly with `ALLOW_TEST_ADMIN=true`. In `backend/`, run
+`npm run build && npm run seed:test-admin` and enter the test password through
+the hidden terminal prompt. The command resets or creates `admin@church.com`,
+clears existing refresh tokens, and refuses to run unless
+`NODE_ENV=development` or `test` and `ALLOW_TEST_ADMIN=true`. Production
+startup rejects this flag, and production auth does not allow this account.
 
 ## Production configuration
 

@@ -10,6 +10,7 @@ const appEnvKeys = [
   'REDIS_URL',
   'CACHE_ENABLED',
   'SWAGGER_ENABLED',
+  'ALLOW_TEST_ADMIN',
 ];
 
 describe('application configuration', () => {
@@ -57,5 +58,22 @@ describe('application configuration', () => {
     process.env.REDIS_URL = 'rediss://cache.example:6380';
 
     expect(appConfig().swagger.enabled).toBe(false);
+  });
+
+  it('rejects enabling the test administrator in production', () => {
+    process.env.CORS_ORIGIN = 'https://church.example';
+    process.env.REDIS_URL = 'rediss://cache.example:6380';
+    process.env.ALLOW_TEST_ADMIN = 'true';
+
+    expect(() => appConfig()).toThrow(
+      'ALLOW_TEST_ADMIN must be false in production',
+    );
+  });
+
+  it('keeps test admin disabled unless explicitly enabled', () => {
+    process.env.CORS_ORIGIN = 'https://church.example';
+    process.env.REDIS_URL = 'rediss://cache.example:6380';
+
+    expect(appConfig().allowTestAdmin).toBe(false);
   });
 });
