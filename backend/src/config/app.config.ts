@@ -21,6 +21,13 @@ export default registerAs('app', () => {
   if (nodeEnv === 'production' && allowTestAdmin) {
     throw new Error('ALLOW_TEST_ADMIN must be false in production');
   }
+  if (
+    nodeEnv === 'production' &&
+    process.env.MAIL_ENABLED === 'true' &&
+    process.env.MAIL_AUTH_REQUIRED === 'false'
+  ) {
+    throw new Error('MAIL_AUTH_REQUIRED must be true in production');
+  }
 
   return {
     nodeEnv,

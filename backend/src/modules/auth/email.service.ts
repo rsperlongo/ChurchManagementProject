@@ -41,13 +41,17 @@ export class EmailService {
     const user = this.configService.get<string>('MAIL_USER');
     const password = this.configService.get<string>('MAIL_PASSWORD');
     const fromAddress = this.configService.get<string>('MAIL_FROM');
+    const authRequired =
+      this.configService.get<string>('MAIL_AUTH_REQUIRED') !== 'false';
+    const hasUser = Boolean(user);
+    const hasPassword = Boolean(password);
 
     if (
       !host ||
       !Number.isInteger(port) ||
-      !user ||
-      !password ||
-      !fromAddress
+      !fromAddress ||
+      (authRequired && (!hasUser || !hasPassword)) ||
+      hasUser !== hasPassword
     ) {
       throw new ServiceUnavailableException(
         'Email delivery is enabled but SMTP settings are incomplete.',
@@ -58,7 +62,7 @@ export class EmailService {
       host,
       port,
       secure: this.configService.get<string>('MAIL_SECURE') === 'true',
-      auth: { user, pass: password },
+      ...(hasUser && hasPassword ? { auth: { user, pass: password } } : {}),
     });
     const fromName =
       this.configService.get<string>('MAIL_FROM_NAME') ??

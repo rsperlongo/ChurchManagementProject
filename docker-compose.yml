@@ -42,6 +42,17 @@ services:
       timeout: 5s
       retries: 5
 
+  # Local-only SMTP sink for development invitation testing
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: church-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    networks:
+      - church-network
+
   # Prometheus - Coleta de métricas
   prometheus:
     image: prom/prometheus:latest
