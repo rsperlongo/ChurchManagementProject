@@ -11,6 +11,8 @@ const appEnvKeys = [
   'CACHE_ENABLED',
   'SWAGGER_ENABLED',
   'ALLOW_TEST_ADMIN',
+  'MAIL_ENABLED',
+  'MAIL_AUTH_REQUIRED',
 ];
 
 describe('application configuration', () => {
@@ -75,5 +77,16 @@ describe('application configuration', () => {
     process.env.REDIS_URL = 'rediss://cache.example:6380';
 
     expect(appConfig().allowTestAdmin).toBe(false);
+  });
+
+  it('rejects unauthenticated SMTP in production', () => {
+    process.env.CORS_ORIGIN = 'https://church.example';
+    process.env.REDIS_URL = 'rediss://cache.example:6380';
+    process.env.MAIL_ENABLED = 'true';
+    process.env.MAIL_AUTH_REQUIRED = 'false';
+
+    expect(() => appConfig()).toThrow(
+      'MAIL_AUTH_REQUIRED must be true in production',
+    );
   });
 });

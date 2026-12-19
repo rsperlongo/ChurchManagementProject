@@ -156,10 +156,17 @@ Apply the invitations migration after the existing migrations:
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ../migrations/006_create_user_invitations.sql
 ```
 
-Email invitations require `MAIL_ENABLED=true`, SMTP settings (`MAIL_HOST`,
-`MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM`), and
-`FRONTEND_URL` set to the frontend origin. The sample `.env.example` contains
-the available mail configuration keys.
+For local development, `docker compose up -d mailpit` starts a local SMTP
+sink. The backend template points to `localhost:1025` without authentication;
+view captured invitations at http://localhost:8025. These messages are not
+delivered to recipients. Set `MAIL_ENABLED=true` and `FRONTEND_URL` to the
+frontend origin.
+
+Production invitations require `MAIL_ENABLED=true` and SMTP credentials
+(`MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASSWORD`,
+`MAIL_FROM`) from the hosting platform's secret store. Keep
+`MAIL_AUTH_REQUIRED=true`; configure `FRONTEND_URL` as the deployed frontend
+origin. Never commit SMTP credentials.
 
 Never put production credentials or tokens in source control or logs. Configure
 distinct `JWT_SECRET` and `JWT_REFRESH_SECRET` values through the backend
