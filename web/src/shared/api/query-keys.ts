@@ -27,4 +27,9 @@ export const queryKeys = {
     list: (date: string) =>
       [...queryKeys.schedules.all, 'list', { date }] as const,
   },
+  governance: {
+    all: ['governance'] as const,
+    activeLeadershipRoles: () =>
+      [...queryKeys.governance.all, 'active-leadership-roles'] as const,
+  },
 };

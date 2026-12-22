@@ -149,7 +149,7 @@ DB_USERNAME=church_admin
 DB_PASSWORD=<inject at runtime from a secret store>
 DB_NAME=church_management
 DB_SYNCHRONIZE=false
-DB_LOGGING=true
+DB_LOGGING=false
 
 # JWT
 JWT_SECRET=<inject at runtime from a secret store>

@@ -7,6 +7,7 @@ import {
   LogOut,
   MailPlus,
   Menu,
+  ShieldCheck,
   Users,
   X,
 } from 'lucide-react';
@@ -39,6 +40,12 @@ const navigation: {
     label: 'Acessos',
     path: '/admin/usuarios',
     icon: MailPlus,
+    roles: ['ADMIN'],
+  },
+  {
+    label: 'Cargos eclesiásticos',
+    path: '/admin/cargos-eclesiasticos',
+    icon: ShieldCheck,
     roles: ['ADMIN'],
   },
   {
