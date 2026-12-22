@@ -14,6 +14,7 @@ const databaseEnvKeys = [
   'DB_SSL',
   'DB_SSL_CA_PATH',
   'DB_SYNCHRONIZE',
+  'DB_LOGGING',
 ];
 
 describe('database configuration', () => {
@@ -72,5 +73,12 @@ describe('database configuration', () => {
     const config = databaseConfig();
 
     expect(config.ssl).toMatchObject({ rejectUnauthorized: true });
+  });
+
+  it('disables SQL logging by default and enables it only when requested', () => {
+    expect(databaseConfig().logging).toBe(false);
+
+    process.env.DB_LOGGING = 'true';
+    expect(databaseConfig().logging).toBe(true);
   });
 });
