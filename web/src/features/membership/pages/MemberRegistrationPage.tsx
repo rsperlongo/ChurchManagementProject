@@ -8,7 +8,9 @@ import { z } from 'zod';
 import { apiRequest, ApiError } from '../../../shared/api/http-client';
 import { queryKeys } from '../../../shared/api/query-keys';
 import type {
+  ActiveEcclesiasticalRole,
   CreatePersonInput,
+  MemberEcclesiasticalStatus,
   Person,
 } from '../../../shared/types/common.types';
 import { QueryError, QueryLoading } from '../../../shared/ui/Feedback';
@@ -38,6 +40,7 @@ const memberSchema = z.object({
     'EXCLUDED',
     'DECEASED',
   ]),
+  ecclesiasticalStatus: z.enum(['MEMBER', 'DEACON', 'ELDER', 'PASTOR']),
   dataProcessingConsent: z.boolean(),
   publicDirectory: z.boolean(),
 });
@@ -53,6 +56,10 @@ type SavePersonInput = Omit<
   phone?: string | null;
   birthDate?: string | null;
 };
+type SavePersonRequest = {
+  input: SavePersonInput;
+  ecclesiasticalStatus: MemberEcclesiasticalStatus;
+};
 
 const defaultValues: MemberFormValues = {
   fullName: '',
@@ -62,6 +69,7 @@ const defaultValues: MemberFormValues = {
   phone: '',
   birthDate: '',
   membershipStatus: 'VISITOR',
+  ecclesiasticalStatus: 'MEMBER',
   dataProcessingConsent: false,
   publicDirectory: false,
 };
@@ -77,6 +85,15 @@ const statusOptions = [
   { value: 'DECEASED', label: 'Falecido' },
 ];
 
+function toMemberStatus(roleType?: string): MemberEcclesiasticalStatus {
+  if (roleType === 'DEACON') return 'DEACON';
+  if (roleType === 'ELDER') return 'ELDER';
+  if (roleType === 'SENIOR_PASTOR' || roleType === 'ASSISTANT_PASTOR') {
+    return 'PASTOR';
+  }
+  return 'MEMBER';
+}
+
 export function MemberRegistrationPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -91,18 +108,40 @@ export function MemberRegistrationPage() {
     queryFn: () => apiRequest<Person>(`/core/persons/${personId}`),
     enabled: isEditing,
   });
+  const rolesQuery = useQuery({
+    queryKey: queryKeys.governance.activeLeadershipRoles(),
+    queryFn: () =>
+      apiRequest<ActiveEcclesiasticalRole[]>(
+        '/governance/roles/active-leadership',
+      ),
+    enabled: isEditing,
+  });
+  const currentEcclesiasticalStatus = toMemberStatus(
+    rolesQuery.data?.find((role) => role.personId === personId)?.roleType,
+  );
   const savePerson = useMutation({
-    mutationFn: (input: SavePersonInput) =>
-      apiRequest<Person>(
+    mutationFn: async ({ input, ecclesiasticalStatus }: SavePersonRequest) => {
+      const person = await apiRequest<Person>(
         isEditing ? `/core/persons/${personId}` : '/core/persons',
         {
           method: isEditing ? 'PATCH' : 'POST',
           body: JSON.stringify(input),
         },
-      ),
+      );
+      if (isEditing && ecclesiasticalStatus !== currentEcclesiasticalStatus) {
+        await apiRequest(`/governance/persons/${person.id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: ecclesiasticalStatus }),
+        });
+      }
+      return person;
+    },
     onSuccess: async (person) => {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.membership.all,
+      });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.governance.activeLeadershipRoles(),
       });
       navigate('/membros', {
         replace: true,
@@ -115,7 +154,7 @@ export function MemberRegistrationPage() {
 
   useEffect(() => {
     const person = personQuery.data;
-    if (!person) return;
+    if (!person || (isEditing && rolesQuery.isLoading)) return;
 
     form.reset({
       fullName: person.fullName,
@@ -125,24 +164,34 @@ export function MemberRegistrationPage() {
       phone: person.phone ?? '',
       birthDate: person.birthDate?.slice(0, 10) ?? '',
       membershipStatus: person.membershipStatus,
+      ecclesiasticalStatus: currentEcclesiasticalStatus,
       dataProcessingConsent: Boolean(person.dataProcessingConsent),
       publicDirectory: Boolean(person.publicDirectory),
     });
-  }, [form, personQuery.data]);
+  }, [
+    currentEcclesiasticalStatus,
+    form,
+    isEditing,
+    personQuery.data,
+    rolesQuery.isLoading,
+  ]);
 
   const onSubmit = form.handleSubmit((values) => {
     const optionalValue = (value: string) =>
       value.trim() || (isEditing ? null : undefined);
     savePerson.mutate({
-      fullName: values.fullName.trim(),
-      preferredName: optionalValue(values.preferredName),
-      email: optionalValue(values.email),
-      mobile: optionalValue(values.mobile),
-      phone: optionalValue(values.phone),
-      birthDate: optionalValue(values.birthDate),
-      membershipStatus: values.membershipStatus,
-      dataProcessingConsent: values.dataProcessingConsent,
-      publicDirectory: values.dataProcessingConsent && values.publicDirectory,
+      input: {
+        fullName: values.fullName.trim(),
+        preferredName: optionalValue(values.preferredName),
+        email: optionalValue(values.email),
+        mobile: optionalValue(values.mobile),
+        phone: optionalValue(values.phone),
+        birthDate: optionalValue(values.birthDate),
+        membershipStatus: values.membershipStatus,
+        dataProcessingConsent: values.dataProcessingConsent,
+        publicDirectory: values.dataProcessingConsent && values.publicDirectory,
+      },
+      ecclesiasticalStatus: values.ecclesiasticalStatus,
     });
   });
 
@@ -165,17 +214,19 @@ export function MemberRegistrationPage() {
         </Link>
       </div>
 
-      {isEditing && personQuery.isLoading ? (
+      {isEditing && (personQuery.isLoading || rolesQuery.isLoading) ? (
         <section className="panel registration-panel">
           <QueryLoading label="Carregando cadastro..." />
         </section>
-      ) : isEditing && personQuery.isError ? (
+      ) : isEditing && (personQuery.isError || rolesQuery.isError) ? (
         <section className="panel registration-panel">
           <QueryError
             message={
               personQuery.error instanceof ApiError
                 ? personQuery.error.message
-                : 'Não foi possível carregar o cadastro para edição.'
+                : rolesQuery.error instanceof ApiError
+                  ? rolesQuery.error.message
+                  : 'Não foi possível carregar o cadastro para edição.'
             }
           />
         </section>
@@ -306,6 +357,20 @@ export function MemberRegistrationPage() {
                   )}
                 </select>
               </FormField>
+              {isEditing && (
+                <FormField id="ecclesiasticalStatus" label="Cargo" required>
+                  <select
+                    id="ecclesiasticalStatus"
+                    className="form-control"
+                    {...form.register('ecclesiasticalStatus')}
+                  >
+                    <option value="MEMBER">Não se aplica</option>
+                    <option value="DEACON">Diácono</option>
+                    <option value="ELDER">Presbítero</option>
+                    <option value="PASTOR">Pastor</option>
+                  </select>
+                </FormField>
+              )}
             </div>
 
             <div className="privacy-options">

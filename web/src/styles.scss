@@ -601,6 +601,23 @@ a {
   font-size: 10px;
   font-weight: 600;
 }
+.ecclesiastical-status-table {
+  min-width: 700px;
+}
+.ecclesiastical-status-select {
+  background: #fff;
+  border: 1px solid #e3e9eb;
+  border-radius: 6px;
+  color: #34434b;
+  font: inherit;
+  min-width: 145px;
+  padding: 8px 10px;
+}
+.ecclesiastical-status-select:focus-visible {
+  border-color: #70a99e;
+  outline: 2px solid rgba(67, 145, 131, 0.18);
+  outline-offset: 1px;
+}
 .table-actions {
   display: flex;
   gap: 7px;

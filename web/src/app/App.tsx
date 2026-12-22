@@ -26,6 +26,11 @@ const MembersPage = lazy(() =>
     default: module.MembersPage,
   })),
 );
+const EcclesiasticalRolesPage = lazy(() =>
+  import('../features/governance/pages/EcclesiasticalRolesPage').then(
+    (module) => ({ default: module.EcclesiasticalRolesPage }),
+  ),
+);
 const MemberRegistrationPage = lazy(() =>
   import('../features/membership/pages/MemberRegistrationPage').then(
     (module) => ({ default: module.MemberRegistrationPage }),
@@ -104,6 +109,14 @@ export default function App() {
             element={
               <Suspense fallback={<LoadingScreen />}>
                 <MemberRegistrationPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="admin/cargos-eclesiasticos"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <EcclesiasticalRolesPage />
               </Suspense>
             }
           />
