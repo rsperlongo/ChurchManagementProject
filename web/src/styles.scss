@@ -1057,6 +1057,24 @@ a {
 .input-wrap input::placeholder {
   color: #b2bbc0;
 }
+.password-visibility {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #8d9ba1;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: 4px 0 4px 4px;
+}
+.password-visibility:hover {
+  color: #4f9588;
+}
+.password-visibility:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid #70a99e;
+  outline-offset: 2px;
+}
 .field-error {
   color: #b65353;
   display: block;
