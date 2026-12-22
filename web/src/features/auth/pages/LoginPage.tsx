@@ -1,5 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, Church, LockKeyhole, Mail } from 'lucide-react';
+import {
+  ArrowRight,
+  Church,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -16,6 +23,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 export function LoginPage() {
   const { session, isLoading, signIn } = useAuth();
   const [error, setError] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const form = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
@@ -104,11 +112,22 @@ export function LoginPage() {
               <LockKeyhole size={18} />
               <input
                 id="password"
-                type="password"
+                type={isPasswordVisible ? 'text' : 'password'}
                 autoComplete="current-password"
                 placeholder="Sua senha"
                 {...form.register('password')}
               />
+              <button
+                type="button"
+                className="password-visibility"
+                aria-label={
+                  isPasswordVisible ? 'Ocultar senha' : 'Exibir senha'
+                }
+                aria-pressed={isPasswordVisible}
+                onClick={() => setIsPasswordVisible((visible) => !visible)}
+              >
+                {isPasswordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
             {form.formState.errors.password && (
               <span className="field-error">
