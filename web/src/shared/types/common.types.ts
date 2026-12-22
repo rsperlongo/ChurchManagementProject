@@ -34,6 +34,22 @@ export interface Person {
   createdAt: string;
 }
 
+export type MemberEcclesiasticalStatus =
+  'MEMBER' | 'DEACON' | 'ELDER' | 'PASTOR';
+
+export interface EcclesiasticalRole {
+  id: string;
+  personId: string;
+  roleType: string;
+  startDate: string;
+  endDate?: string | null;
+  isActive: boolean;
+}
+
+export interface ActiveEcclesiasticalRole extends EcclesiasticalRole {
+  person: Pick<Person, 'id' | 'fullName' | 'preferredName'>;
+}
+
 export interface CreatePersonInput {
   fullName: string;
   preferredName?: string;
