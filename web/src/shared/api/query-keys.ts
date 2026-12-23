@@ -14,8 +14,10 @@ export const queryKeys = {
   },
   finance: {
     all: ['finance'] as const,
-    transactions: (year: number) =>
-      [...queryKeys.finance.all, 'transactions', { year }] as const,
+    summary: (year: number) =>
+      [...queryKeys.finance.all, 'summary', { year }] as const,
+    recentTransactions: () =>
+      [...queryKeys.finance.all, 'recent-transactions'] as const,
   },
   events: {
     all: ['events'] as const,
