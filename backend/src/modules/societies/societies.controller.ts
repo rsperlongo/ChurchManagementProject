@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
 import { UserRole } from '../users/entities/user.entity';
 import { Society } from './entities/society.entity';
 import { SocietyMembership } from './entities/society-membership.entity';
@@ -10,6 +11,7 @@ import { SocietiesService } from './societies.service';
 @ApiTags('Societies')
 @ApiBearerAuth()
 @Roles(UserRole.ADMIN)
+@UseGuards(RolesGuard)
 @Controller('societies')
 export class SocietiesController {
   constructor(private readonly service: SocietiesService) {}

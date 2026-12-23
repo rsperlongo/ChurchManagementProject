@@ -7,9 +7,11 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
 import { UserRole } from '../users/entities/user.entity';
 import { Department } from './entities/department.entity';
 import { ScheduleAssignment } from './entities/schedule-assignment.entity';
@@ -20,6 +22,7 @@ import { SchedulesService } from './schedules.service';
 @ApiTags('Schedules')
 @ApiBearerAuth()
 @Roles(UserRole.ADMIN)
+@UseGuards(RolesGuard)
 @Controller('schedules')
 export class SchedulesController {
   constructor(private readonly service: SchedulesService) {}
