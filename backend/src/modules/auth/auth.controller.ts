@@ -30,6 +30,7 @@ import { User, UserRole } from '../users/entities/user.entity';
 import type { Request } from 'express';
 import type { EligibleLeader, LeaderAccess } from './auth.service';
 import { SetLeaderAccessDto } from './dto/set-leader-access.dto';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -113,7 +114,7 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Token refreshed successfully' })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
   async refresh(
-    @Body() body: { userId: string; refreshToken: string },
+    @Body() body: RefreshTokenDto,
   ): Promise<AuthResponse> {
     return await this.authService.refreshTokens(body.userId, body.refreshToken);
   }
