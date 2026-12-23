@@ -10,6 +10,7 @@ import {
   ObjectLiteral,
   QueryFailedError,
   Repository,
+  SelectQueryBuilder,
 } from 'typeorm';
 import { Person } from '../core/entities/person.entity';
 import { Account } from './entities/account.entity';
@@ -39,6 +40,20 @@ import {
 
 export interface BudgetWithActual extends Budget {
   actualAmount: string;
+}
+
+export interface FinanceMonthlySummary {
+  month: number;
+  income: string;
+  expenses: string;
+}
+
+export interface FinanceSummary {
+  year: number;
+  income: string;
+  expenses: string;
+  balance: string;
+  monthly: FinanceMonthlySummary[];
 }
 
 function isUniqueConstraintViolation(error: unknown): boolean {
@@ -249,6 +264,79 @@ export class FinanceService {
       total,
       page: query.page,
       lastPage: Math.ceil(total / query.limit),
+    };
+  }
+
+  async getSummary(year: number): Promise<FinanceSummary> {
+    const from = `${year}-01-01`;
+    const to = `${year}-12-31`;
+    const totals = await this.completedTransactionsBetween(from, to)
+      .select(
+        'COALESCE(SUM(CASE WHEN transaction.transaction_type = :incomeType THEN transaction.amount ELSE 0 END), 0)',
+        'income',
+      )
+      .addSelect(
+        'COALESCE(SUM(CASE WHEN transaction.transaction_type = :expenseType THEN transaction.amount ELSE 0 END), 0)',
+        'expenses',
+      )
+      .addSelect(
+        'COALESCE(SUM(CASE WHEN transaction.transaction_type = :incomeType THEN transaction.amount WHEN transaction.transaction_type = :expenseType THEN -transaction.amount ELSE 0 END), 0)',
+        'balance',
+      )
+      .setParameters({
+        incomeType: TransactionType.INCOME,
+        expenseType: TransactionType.EXPENSE,
+      })
+      .getRawOne<{
+        income: string | null;
+        expenses: string | null;
+        balance: string | null;
+      }>();
+
+    const monthlyTotals = await this.completedTransactionsBetween(from, to)
+      .select('EXTRACT(MONTH FROM transaction.transaction_date)::int', 'month')
+      .addSelect(
+        'COALESCE(SUM(CASE WHEN transaction.transaction_type = :incomeType THEN transaction.amount ELSE 0 END), 0)',
+        'income',
+      )
+      .addSelect(
+        'COALESCE(SUM(CASE WHEN transaction.transaction_type = :expenseType THEN transaction.amount ELSE 0 END), 0)',
+        'expenses',
+      )
+      .setParameters({
+        incomeType: TransactionType.INCOME,
+        expenseType: TransactionType.EXPENSE,
+      })
+      .groupBy('EXTRACT(MONTH FROM transaction.transaction_date)')
+      .orderBy('month', 'ASC')
+      .getRawMany<{
+        month: number | string;
+        income: string | null;
+        expenses: string | null;
+      }>();
+
+    const monthly = Array.from({ length: 12 }, (_, index) => ({
+      month: index + 1,
+      income: '0.00',
+      expenses: '0.00',
+    }));
+    for (const row of monthlyTotals) {
+      const month = Number(row.month);
+      if (month >= 1 && month <= 12) {
+        monthly[month - 1] = {
+          month,
+          income: row.income ?? '0.00',
+          expenses: row.expenses ?? '0.00',
+        };
+      }
+    }
+
+    return {
+      year,
+      income: totals?.income ?? '0.00',
+      expenses: totals?.expenses ?? '0.00',
+      balance: totals?.balance ?? '0.00',
+      monthly,
     };
   }
 
@@ -500,6 +588,22 @@ export class FinanceService {
         throw new BadRequestException('The selected person does not exist');
       }
     }
+  }
+
+  private completedTransactionsBetween(
+    from: string,
+    to: string,
+  ): SelectQueryBuilder<Transaction> {
+    return this.transactionRepository
+      .createQueryBuilder('transaction')
+      .where('transaction.transaction_date >= :from', { from })
+      .andWhere('transaction.transaction_date <= :to', { to })
+      .andWhere('transaction.status = :status', {
+        status: TransactionStatus.COMPLETED,
+      })
+      .andWhere('transaction.transaction_type IN (:...types)', {
+        types: [TransactionType.INCOME, TransactionType.EXPENSE],
+      });
   }
 
   private async ensureActiveCostCenter(id?: string | null): Promise<void> {

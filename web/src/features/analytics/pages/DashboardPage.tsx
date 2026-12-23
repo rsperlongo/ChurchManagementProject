@@ -22,10 +22,10 @@ import { apiRequest } from '../../../shared/api/http-client';
 import { queryKeys } from '../../../shared/api/query-keys';
 import type {
   ChurchEvent,
+  FinanceMonthlySummary,
+  FinanceSummary,
   MembershipStatistics,
-  PaginatedResponse,
   ServiceSchedule,
-  Transaction,
 } from '../../../shared/types/common.types';
 import {
   EmptyState,
@@ -50,12 +50,9 @@ export function DashboardPage() {
     queryKey: queryKeys.membership.statistics(),
     queryFn: () => apiRequest<MembershipStatistics>('/core/persons/statistics'),
   });
-  const transactions = useQuery({
-    queryKey: queryKeys.finance.transactions(year),
-    queryFn: () =>
-      apiRequest<PaginatedResponse<Transaction>>(
-        `/finance/transactions?from=${year}-01-01&to=${year}-12-31&limit=100`,
-      ),
+  const financeSummary = useQuery({
+    queryKey: queryKeys.finance.summary(year),
+    queryFn: () => apiRequest<FinanceSummary>(`/finance/summary?year=${year}`),
     enabled: isAdmin,
   });
   const events = useQuery({
@@ -69,21 +66,12 @@ export function DashboardPage() {
     enabled: isAdmin,
   });
 
-  const chartData = buildMonthlyTotals(transactions.data?.data ?? [], year);
-  const income = (transactions.data?.data ?? [])
-    .filter(
-      (transaction) =>
-        transaction.transactionType === 'INCOME' &&
-        transaction.status === 'COMPLETED',
-    )
-    .reduce((sum, transaction) => sum + Number(transaction.amount), 0);
-  const expenses = (transactions.data?.data ?? [])
-    .filter(
-      (transaction) =>
-        transaction.transactionType === 'EXPENSE' &&
-        transaction.status === 'COMPLETED',
-    )
-    .reduce((sum, transaction) => sum + Number(transaction.amount), 0);
+  const chartData = buildMonthlyTotals(
+    financeSummary.data?.monthly ?? [],
+    year,
+  );
+  const income = Number(financeSummary.data?.income ?? 0);
+  const expenses = Number(financeSummary.data?.expenses ?? 0);
   const upcomingEvents = (events.data ?? [])
     .filter((event) => event.startDate >= new Date().toISOString().slice(0, 10))
     .slice(0, 4);
@@ -179,12 +167,12 @@ export function DashboardPage() {
         <div className="dashboard-grid">
           <Panel
             title="Resumo financeiro"
-            description={`Últimos 100 lançamentos · ${year}`}
+            description={`Receitas e despesas concluídas · ${year}`}
             className="chart-panel"
           >
-            {transactions.isLoading ? (
+            {financeSummary.isLoading ? (
               <QueryLoading />
-            ) : transactions.isError ? (
+            ) : financeSummary.isError ? (
               <QueryError message="Não foi possível carregar os lançamentos financeiros." />
             ) : (
               <>
@@ -357,27 +345,14 @@ export function DashboardPage() {
   );
 }
 
-function buildMonthlyTotals(transactions: Transaction[], year: number) {
-  const months = Array.from({ length: 12 }, (_, index) => ({
-    month: new Date(year, index, 1)
+function buildMonthlyTotals(monthly: FinanceMonthlySummary[], year: number) {
+  return monthly.map((item) => ({
+    month: new Date(year, item.month - 1, 1)
       .toLocaleDateString('pt-BR', { month: 'short' })
       .replace('.', ''),
-    income: 0,
-    expense: 0,
+    income: Number(item.income),
+    expense: Number(item.expenses),
   }));
-  transactions.forEach((transaction) => {
-    const monthIndex = new Date(
-      `${transaction.transactionDate}T12:00:00`,
-    ).getMonth();
-    const month = months[monthIndex];
-    if (month && transaction.status === 'COMPLETED') {
-      if (transaction.transactionType === 'INCOME')
-        month.income += Number(transaction.amount);
-      if (transaction.transactionType === 'EXPENSE')
-        month.expense += Number(transaction.amount);
-    }
-  });
-  return months;
 }
 
 function formatStatus(status: string) {

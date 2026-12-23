@@ -26,6 +26,7 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 import { CreateCostCenterDto } from './dto/create-cost-center.dto';
 import { UpdateCostCenterDto } from './dto/update-cost-center.dto';
 import { FindTransactionsQueryDto } from './dto/find-transactions-query.dto';
+import { GetFinanceSummaryQueryDto } from './dto/get-finance-summary-query.dto';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { FinanceService } from './finance.service';
@@ -132,6 +133,14 @@ export class FinanceController {
   @ApiOperation({ summary: 'List transactions with filters and pagination' })
   findTransactions(@Query() query: FindTransactionsQueryDto) {
     return this.financeService.findTransactions(query);
+  }
+
+  @Get('summary')
+  @ApiOperation({
+    summary: 'Get completed income and expense totals by year',
+  })
+  getSummary(@Query() query: GetFinanceSummaryQueryDto) {
+    return this.financeService.getSummary(query.year);
   }
 
   @Get('transactions/:id')

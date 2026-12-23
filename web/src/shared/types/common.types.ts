@@ -73,6 +73,20 @@ export interface Transaction {
   isSensitive: boolean;
 }
 
+export interface FinanceMonthlySummary {
+  month: number;
+  income: string;
+  expenses: string;
+}
+
+export interface FinanceSummary {
+  year: number;
+  income: string;
+  expenses: string;
+  balance: string;
+  monthly: FinanceMonthlySummary[];
+}
+
 export interface ChurchEvent {
   id: string;
   name: string;
