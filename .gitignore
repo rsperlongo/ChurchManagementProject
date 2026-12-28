@@ -6,6 +6,7 @@
 .env
 .env.local
 .env.development
+.env.homol
 .env.test
 .env.production
 .env.*.local
@@ -125,6 +126,7 @@ secrets/
 # Local configuration overrides
 docker-compose.override.yml
 config.local.*
+.copilot-azure/
 
 # Cache
 .cache/
