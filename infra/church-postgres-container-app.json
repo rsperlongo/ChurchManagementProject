@@ -1,0 +1,170 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.50.24.23643",
+      "templateHash": "1175448886164190163"
+    }
+  },
+  "parameters": {
+    "managedEnvironmentId": {
+      "type": "string",
+      "defaultValue": "/subscriptions/a74999e6-c47e-47dd-bb2c-9dd386035b7d/resourceGroups/church-homolog/providers/Microsoft.App/managedEnvironments/managedEnvironment-churchhomolog-a9fe",
+      "metadata": {
+        "description": "Resource ID of the existing Container Apps Environment."
+      }
+    },
+    "identityName": {
+      "type": "string",
+      "defaultValue": "church-hml-kv-reader",
+      "metadata": {
+        "description": "Name of the existing PostgreSQL Key Vault reader identity."
+      }
+    },
+    "keyVaultName": {
+      "type": "string",
+      "defaultValue": "church-key-vault",
+      "metadata": {
+        "description": "Name of the Key Vault containing the PostgreSQL secrets."
+      }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "westus2",
+      "metadata": {
+        "description": "Container Apps region."
+      }
+    },
+    "environmentStorageName": {
+      "type": "string",
+      "defaultValue": "church-management-pgdata",
+      "metadata": {
+        "description": "Registered Azure Files storage name in the Container Apps Environment."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.App/containerApps",
+      "apiVersion": "2024-03-01",
+      "name": "church-management-db-hml",
+      "location": "[parameters('location')]",
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName')))]": {}
+        }
+      },
+      "properties": {
+        "managedEnvironmentId": "[parameters('managedEnvironmentId')]",
+        "configuration": {
+          "activeRevisionsMode": "Single",
+          "secrets": [
+            {
+              "name": "postgres-password",
+              "keyVaultUrl": "[format('https://{0}.vault.azure.net/secrets/postgres-password', parameters('keyVaultName'))]",
+              "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName'))]"
+            },
+            {
+              "name": "pg-server-crt",
+              "keyVaultUrl": "[format('https://{0}.vault.azure.net/secrets/pg-server-crt', parameters('keyVaultName'))]",
+              "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName'))]"
+            },
+            {
+              "name": "pg-server-key",
+              "keyVaultUrl": "[format('https://{0}.vault.azure.net/secrets/pg-server-key', parameters('keyVaultName'))]",
+              "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName'))]"
+            }
+          ],
+          "ingress": {
+            "external": false,
+            "targetPort": 5432,
+            "exposedPort": 5432,
+            "transport": "Tcp"
+          }
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "church-postgres",
+              "image": "postgres:16-alpine",
+              "command": [
+                "sh"
+              ],
+              "args": [
+                "-c",
+                "cp /run/secrets/pg-server-crt /var/lib/postgresql/server.crt && cp /run/secrets/pg-server-key /var/lib/postgresql/server.key && chown postgres:postgres /var/lib/postgresql/server.crt /var/lib/postgresql/server.key && chmod 600 /var/lib/postgresql/server.key && exec /usr/local/bin/docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/var/lib/postgresql/server.crt -c ssl_key_file=/var/lib/postgresql/server.key"
+              ],
+              "env": [
+                {
+                  "name": "POSTGRES_DB",
+                  "value": "church_management"
+                },
+                {
+                  "name": "POSTGRES_USER",
+                  "value": "church_admin"
+                },
+                {
+                  "name": "POSTGRES_PASSWORD",
+                  "secretRef": "postgres-password"
+                },
+                {
+                  "name": "PGDATA",
+                  "value": "/var/lib/postgresql/data/pgdata"
+                }
+              ],
+              "resources": {
+                "cpu": "[json('1.0')]",
+                "memory": "2Gi"
+              },
+              "volumeMounts": [
+                {
+                  "volumeName": "pgdata",
+                  "mountPath": "/var/lib/postgresql/data"
+                },
+                {
+                  "volumeName": "secrets",
+                  "mountPath": "/run/secrets"
+                }
+              ]
+            }
+          ],
+          "volumes": [
+            {
+              "name": "pgdata",
+              "storageType": "AzureFile",
+              "storageName": "[parameters('environmentStorageName')]",
+              "mountOptions": "uid=70,gid=70,dir_mode=0700,file_mode=0600"
+            },
+            {
+              "name": "secrets",
+              "storageType": "Secret",
+              "secrets": [
+                {
+                  "secretRef": "pg-server-crt",
+                  "path": "pg-server-crt"
+                },
+                {
+                  "secretRef": "pg-server-key",
+                  "path": "pg-server-key"
+                }
+              ]
+            }
+          ],
+          "scale": {
+            "minReplicas": 1,
+            "maxReplicas": 1
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "appName": {
+      "type": "string",
+      "value": "church-management-db-hml"
+    }
+  }
+}
