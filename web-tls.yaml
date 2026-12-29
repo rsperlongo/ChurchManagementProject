@@ -1,0 +1,37 @@
+name: church-web-hml
+type: Microsoft.App/containerApps
+location: West US 2
+identity:
+  type: UserAssigned
+  userAssignedIdentities:
+    /subscriptions/a74999e6-c47e-47dd-bb2c-9dd386035b7d/resourceGroups/church-homolog/providers/Microsoft.ManagedIdentity/userAssignedIdentities/church-web-kv-reader: {}
+properties:
+  managedEnvironmentId: /subscriptions/a74999e6-c47e-47dd-bb2c-9dd386035b7d/resourceGroups/church-homolog/providers/Microsoft.App/managedEnvironments/managedEnvironment-churchhomolog-a9fe
+  configuration:
+    activeRevisionsMode: Single
+    secrets:
+      - name: ghcr-pull-token
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/ghcr-pull-token
+        identity: /subscriptions/a74999e6-c47e-47dd-bb2c-9dd386035b7d/resourceGroups/church-homolog/providers/Microsoft.ManagedIdentity/userAssignedIdentities/church-web-kv-reader
+    registries:
+      - server: ghcr.io
+        username: rsperlongo
+        # Create this Container Apps secret with a GitHub token that has read:packages.
+        passwordSecretRef: ghcr-pull-token
+    ingress:
+      external: true
+      targetPort: 8080
+      transport: Auto
+  template:
+    containers:
+      - name: church-web-hml
+        image: ghcr.io/rsperlongo/church-management-frontend:latest
+        env:
+          - name: API_UPSTREAM
+            value: http://church-hml
+        resources:
+          cpu: 0.25
+          memory: 0.5Gi
+    scale:
+      minReplicas: 1
+      maxReplicas: 1
