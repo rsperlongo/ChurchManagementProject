@@ -31,14 +31,21 @@ PostgreSQL, a API e o frontend. Senhas e certificados TLS estão no Key Vault
    `church-hml-kv-reader`. Cada identidade recebeu leitura apenas dos secrets
    necessários. A identidade do usuário recebeu Key Vault Secrets Officer no
    escopo do vault para provisionar os valores.
-8. Aplique primeiro o manifest do PostgreSQL e confirme que ele iniciou. Aplique
-   as migrations de produção antes de iniciar a API. O script
-   `scripts/check-migrations.sh` documenta a sequência e exclui os dados demo da
-   migration `002`; ele ainda precisa ser executado contra o banco Azure por um
-   cliente PostgreSQL que tenha acesso à rede interna do Container Apps.
-9. O frontend `church-web-hml` já está implantado e encaminha `/api/` para o app
-   interno `church-hml`. A API continua dependendo do PostgreSQL novo e das
-   migrations antes de uma revisão nova ser ativada.
+8. O PostgreSQL novo iniciou e as migrations de produção foram aplicadas no
+   banco `church_management`: `docker/postgres/init.sql`, `001`, `003`, `004`,
+   `005` e `006`. A migration `002` foi excluída porque contém dados demo.
+   A verificação confirmou as tabelas de usuários, convites, finanças, missões
+   e sociedades, além dos registros de auditoria das migrations.
+9. A revisão da API `church-hml--0000002` está ativa, usando a imagem GHCR e a
+   configuração TLS deste manifest; o endpoint público `/api/v1/health`
+   respondeu HTTP 200. O frontend serve `/login`, mas sua imagem atual retorna
+   `Azure Container App - Unavailable` ao encaminhar `/api/`: o template Nginx
+   enviava o Host do frontend ao upstream. O template foi corrigido para usar
+   `$proxy_host` no commit `fa5bada`, enviado a `main`. A publicação automática
+   não ocorreu porque GitHub Actions bloqueou a execução por pendência de
+   cobrança da conta; o builder remoto do ACR também foi bloqueado por política
+   da assinatura (`TasksOperationsNotAllowed`). É necessário liberar uma dessas
+   rotas e então atualizar a Container App com a imagem corrigida.
 10. Confira o FQDN público atribuído ao frontend. `CORS_ORIGIN` em
     `api-tls.yaml` está configurado para o FQDN esperado com o sufixo atualmente
     presente no manifest da API; ajuste-o se o Azure atribuir outro sufixo.
@@ -57,5 +64,9 @@ para corrigir uma divergência sem preservar os dados.
 - API conecta usando `DB_SSL=true` e valida a CA montada em
   `/run/secrets/postgres-ca.pem`.
 - migrations de produção foram aplicadas.
-- frontend abre por HTTPS e suas chamadas `/api/` chegam à API.
-- login funciona e a origem do navegador corresponde a `CORS_ORIGIN`.
+- frontend abre por HTTPS, mas o proxy ainda falha até que a imagem corrigida
+  seja publicada e atualizada na Container App.
+- `CORS_ORIGIN` corresponde ao FQDN do frontend.
+- O primeiro administrador foi provisionado pelo procedimento de produção em
+  `backend/README.md` e vinculado a um cargo elegível vigente. A senha não foi
+  armazenada no repositório.
