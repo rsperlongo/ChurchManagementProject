@@ -1,0 +1,99 @@
+name: church-hml
+type: Microsoft.App/containerApps
+location: West US 2
+identity:
+  type: SystemAssigned
+properties:
+  managedEnvironmentId: /subscriptions/a74999e6-c47e-47dd-bb2c-9dd386035b7d/resourceGroups/church-homolog/providers/Microsoft.App/managedEnvironments/managedEnvironment-churchhomolog-a9fe
+  configuration:
+    activeRevisionsMode: Single
+    secrets:
+      - name: ghcr-pull-token
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/ghcr-pull-token
+        identity: system
+      - name: db-host
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/db-host
+        identity: system
+      - name: db-name
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/db-name
+        identity: system
+      - name: db-username
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/db-username
+        identity: system
+      - name: db-password
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/db-password
+        identity: system
+      - name: jwt-secret
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/jwt-secret
+        identity: system
+      - name: jwt-refresh-secret
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/jwt-refresh-secret
+        identity: system
+      - name: pg-ca-crt
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/pg-ca-crt
+        identity: system
+    registries:
+      - server: ghcr.io
+        username: rsperlongo
+        # Create this Container Apps secret with a GitHub token that has read:packages.
+        passwordSecretRef: ghcr-pull-token
+    ingress:
+      external: true
+      targetPort: 8080
+      transport: Auto
+  template:
+    containers:
+      - name: church-hml
+        image: ghcr.io/rsperlongo/church-management-backend:latest
+        env:
+          - name: NODE_ENV
+            value: production
+          - name: PORT
+            value: "8080"
+          - name: API_PREFIX
+            value: api/v1
+          - name: DB_PORT
+            value: "5432"
+          - name: DB_HOST
+            secretRef: db-host
+          - name: DB_NAME
+            secretRef: db-name
+          - name: DB_USERNAME
+            secretRef: db-username
+          - name: DB_PASSWORD
+            secretRef: db-password
+          - name: DB_SSL
+            value: "true"
+          - name: DB_SSL_CA_PATH
+            value: /run/secrets/postgres-ca.pem
+          - name: DB_SYNCHRONIZE
+            value: "false"
+          - name: JWT_SECRET
+            secretRef: jwt-secret
+          - name: JWT_REFRESH_SECRET
+            secretRef: jwt-refresh-secret
+          - name: CACHE_ENABLED
+            value: "false"
+          - name: CORS_ORIGIN
+            value: https://church-web-hml.nicegrass-72b3688d.westus2.azurecontainerapps.io
+          - name: SWAGGER_ENABLED
+            value: "false"
+          - name: UPLOAD_PATH
+            value: /app/uploads
+          - name: MAIL_ENABLED
+            value: "false"
+        resources:
+          cpu: 0.5
+          memory: 1Gi
+        volumeMounts:
+          - volumeName: secret-volume
+            mountPath: /run/secrets
+    volumes:
+      - name: secret-volume
+        storageType: Secret
+        secrets:
+          - secretRef: pg-ca-crt
+            path: postgres-ca.pem
+    scale:
+      minReplicas: 1
+      maxReplicas: 1
