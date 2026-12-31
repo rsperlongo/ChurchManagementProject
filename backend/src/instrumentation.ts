@@ -9,6 +9,10 @@ if (connectionString) {
         connectionString,
       },
     },
-    tracesPerSecond: 5,
+    samplingRatio: 1,
+    tracesPerSecond: 0,
+    instrumentationOptions: {
+      http: { enabled: true },
+    },
   });
 }
