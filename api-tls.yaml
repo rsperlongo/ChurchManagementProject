@@ -32,6 +32,9 @@ properties:
       - name: pg-ca-crt
         keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/pg-ca-crt
         identity: system
+      - name: appinsights-connection-string
+        keyVaultUrl: https://church-key-vault.vault.azure.net/secrets/appinsights-connection-string
+        identity: system
     registries:
       - server: ghcr.io
         username: rsperlongo
@@ -82,6 +85,10 @@ properties:
             value: /app/uploads
           - name: MAIL_ENABLED
             value: "false"
+          - name: APPLICATIONINSIGHTS_CONNECTION_STRING
+            secretRef: appinsights-connection-string
+          - name: OTEL_SERVICE_NAME
+            value: church-management-api-hml
         resources:
           cpu: 0.5
           memory: 1Gi
