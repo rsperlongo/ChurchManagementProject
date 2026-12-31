@@ -36,16 +36,11 @@ PostgreSQL, a API e o frontend. Senhas e certificados TLS estão no Key Vault
    `005` e `006`. A migration `002` foi excluída porque contém dados demo.
    A verificação confirmou as tabelas de usuários, convites, finanças, missões
    e sociedades, além dos registros de auditoria das migrations.
-9. A revisão da API `church-hml--0000002` está ativa, usando a imagem GHCR e a
-   configuração TLS deste manifest; o endpoint público `/api/v1/health`
-   respondeu HTTP 200. O frontend serve `/login`, mas sua imagem atual retorna
-   `Azure Container App - Unavailable` ao encaminhar `/api/`: o template Nginx
-   enviava o Host do frontend ao upstream. O template foi corrigido para usar
-   `$proxy_host` no commit `fa5bada`, enviado a `main`. A publicação automática
-   não ocorreu porque GitHub Actions bloqueou a execução por pendência de
-   cobrança da conta; o builder remoto do ACR também foi bloqueado por política
-   da assinatura (`TasksOperationsNotAllowed`). É necessário liberar uma dessas
-   rotas e então atualizar a Container App com a imagem corrigida.
+9. A revisão da API `church-hml--0000002` está ativa, usa PostgreSQL com TLS e
+   responde HTTP 200 em `/api/v1/health`. O frontend está na imagem
+   `ghcr.io/rsperlongo/church-management-frontend:sha-3fd2b89`; o template Nginx
+   usa `$proxy_host` para preservar o roteamento interno. O health pelo proxy e
+   o POST de login pelo frontend responderam HTTP 200.
 10. Confira o FQDN público atribuído ao frontend. `CORS_ORIGIN` em
     `api-tls.yaml` está configurado para o FQDN esperado com o sufixo atualmente
     presente no manifest da API; ajuste-o se o Azure atribuir outro sufixo.
@@ -64,9 +59,29 @@ para corrigir uma divergência sem preservar os dados.
 - API conecta usando `DB_SSL=true` e valida a CA montada em
   `/run/secrets/postgres-ca.pem`.
 - migrations de produção foram aplicadas.
-- frontend abre por HTTPS, mas o proxy ainda falha até que a imagem corrigida
-  seja publicada e atualizada na Container App.
+- frontend abre por HTTPS e encaminha `/api/` corretamente para a API.
 - `CORS_ORIGIN` corresponde ao FQDN do frontend.
 - O primeiro administrador foi provisionado pelo procedimento de produção em
   `backend/README.md` e vinculado a um cargo elegível vigente. A senha não foi
   armazenada no repositório.
+- O login do administrador foi confirmado através do proxy do frontend.
+
+## Observabilidade HML
+
+`infra/azure-observability.bicep` provisiona o workspace Log Analytics
+`church-hml-law` com retenção de 30 dias, o Application Insights workspace-based
+`church-hml-insights`, diagnostic settings para console logs, system logs e
+métricas do Container Apps Environment, além de um action group e alertas para
+respostas HTTP 5xx da API e ausência de réplicas na API ou no frontend.
+
+A connection string do Application Insights está no Key Vault como
+`appinsights-connection-string`. A identidade de sistema da API recebeu leitura
+somente desse secret. A API usa `@microsoft/opentelemetry` e identifica o
+serviço como `church-management-api-hml`; o SDK mantém limite de amostragem de
+cinco traces por segundo em HML.
+
+Os alertas são enviados para o endereço configurado no parâmetro `alertEmail`
+da implantação Bicep. Para investigar no workspace, use as tabelas
+`AppRequests`, `AppDependencies` e `AppExceptions` para APM, e
+`ContainerAppConsoleLogs` / `ContainerAppSystemLogs` para logs de plataforma e
+container.
