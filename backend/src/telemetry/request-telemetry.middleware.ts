@@ -1,9 +1,4 @@
-import {
-  context,
-  SpanKind,
-  SpanStatusCode,
-  trace,
-} from '@opentelemetry/api';
+import { context, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
 import { NextFunction, Request, Response } from 'express';
 
 const tracer = trace.getTracer('church-management-api');
@@ -31,7 +26,8 @@ export function requestTelemetryMiddleware(
     if (ended) return;
     ended = true;
 
-    const route = request.route?.path;
+    const route = (request as unknown as { route?: { path?: unknown } }).route
+      ?.path;
     if (typeof route === 'string') {
       const routePath = `${request.baseUrl}${route}`;
       span.updateName(`${method} ${routePath}`);
