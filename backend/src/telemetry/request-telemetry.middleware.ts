@@ -1,6 +1,12 @@
-import { context, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
+import { createRequire } from 'node:module';
 import { NextFunction, Request, Response } from 'express';
 
+const requireFromMicrosoft = createRequire(
+  require.resolve('@microsoft/opentelemetry'),
+);
+const { context, SpanKind, SpanStatusCode, trace } = requireFromMicrosoft(
+  '@opentelemetry/api',
+) as typeof import('@opentelemetry/api');
 const tracer = trace.getTracer('church-management-api');
 
 export function requestTelemetryMiddleware(
@@ -18,6 +24,7 @@ export function requestTelemetryMiddleware(
     kind: SpanKind.SERVER,
     attributes: {
       'http.request.method': method,
+      'http.method': method,
     },
   });
 
@@ -32,9 +39,17 @@ export function requestTelemetryMiddleware(
       const routePath = `${request.baseUrl}${route}`;
       span.updateName(`${method} ${routePath}`);
       span.setAttribute('http.route', routePath);
+      span.setAttribute('url.scheme', request.protocol);
+      span.setAttribute('server.address', request.hostname);
+      span.setAttribute('url.path', routePath);
+      span.setAttribute(
+        'url.full',
+        `${request.protocol}://${request.hostname}${routePath}`,
+      );
     }
 
     span.setAttribute('http.response.status_code', response.statusCode);
+    span.setAttribute('http.status_code', response.statusCode);
     if (response.statusCode >= 500) {
       span.setStatus({ code: SpanStatusCode.ERROR });
     }
