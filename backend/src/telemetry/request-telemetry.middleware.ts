@@ -1,0 +1,53 @@
+import {
+  context,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+} from '@opentelemetry/api';
+import { NextFunction, Request, Response } from 'express';
+
+const tracer = trace.getTracer('church-management-api');
+
+export function requestTelemetryMiddleware(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): void {
+  if (request.path === '/metrics') {
+    next();
+    return;
+  }
+
+  const method = request.method;
+  const span = tracer.startSpan(`${method} HTTP request`, {
+    kind: SpanKind.SERVER,
+    attributes: {
+      'http.request.method': method,
+    },
+  });
+
+  let ended = false;
+  const endSpan = () => {
+    if (ended) return;
+    ended = true;
+
+    const route = request.route?.path;
+    if (typeof route === 'string') {
+      const routePath = `${request.baseUrl}${route}`;
+      span.updateName(`${method} ${routePath}`);
+      span.setAttribute('http.route', routePath);
+    }
+
+    span.setAttribute('http.response.status_code', response.statusCode);
+    if (response.statusCode >= 500) {
+      span.setStatus({ code: SpanStatusCode.ERROR });
+    }
+    span.end();
+  };
+
+  response.once('finish', endSpan);
+  response.once('close', endSpan);
+
+  const requestContext = trace.setSpan(context.active(), span);
+  context.with(requestContext, next);
+}
