@@ -590,8 +590,8 @@ For all entities following the schema
 
 1. ✅ `001_initial_schema.sql` - Complete schema DDL
 2. ✅ `002_seed_data.sql` - Sample data
-3. ✅ `DATABASE_SCHEMA.md` - Full schema documentation
-4. ✅ `DATABASE_MODELING_REPORT.md` - This document
+3. ✅ `docs/architecture/DATABASE_SCHEMA.md` - Full schema documentation
+4. ✅ `docs/reports/DATABASE_MODELING_REPORT.md` - This document
 
 ---
 

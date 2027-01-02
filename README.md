@@ -2,6 +2,8 @@
 
 Sistema ERP/CRM para gestão administrativa, pastoral, financeira e operacional de Igreja Presbiteriana.
 
+[Início rápido](docs/guides/QUICKSTART.md) · [Documentação](docs/README.md) · [Especificações e tarefas](specs/README.md)
+
 ## 📋 Índice
 
 - [Visão Geral](#visão-geral)
@@ -131,7 +133,7 @@ O sistema é organizado em contextos bem definidos:
 - **Monitoramento**: Prometheus + Grafana
 - **Métricas**: PostgreSQL Exporter + Redis Exporter
 
-Para mais detalhes, consulte [ADR-001](./ADR-001.md).
+Para mais detalhes, consulte [ADR-001](./docs/architecture/adr/ADR-001.md).
 
 ## 📊 Monitoramento
 

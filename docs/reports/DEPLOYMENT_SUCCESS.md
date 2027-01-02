@@ -56,18 +56,18 @@ O ambiente de desenvolvimento do Church Management System foi implantado e valid
 ### Documentation
 - ✅ **Implementation and operations documents** available:
   1. README.md - Main documentation
-  2. QUICKSTART.md - 5-minute setup guide
-  3. ADR-001.md - Architecture decisions (formatted)
-  4. ADR-002.md - Missionary management and internal societies
-  5. BACKUP.md - Backup strategies and procedures
-  6. PROJECT_STRUCTURE.md - Project organization
-  7. SETUP_CHECKLIST.md - Validation checklist
-  8. ENVIRONMENT_VALIDATION_REPORT.md - Full test results
-  9. DATABASE_MODELING_REPORT.md - Database implementation status
-  10. DATABASE_SCHEMA.md - Table and relationship documentation
-  11. BACKEND_IMPLEMENTATION_REPORT.md - Backend implementation status
-  12. AUTH_IMPLEMENTATION_COMPLETE.md - Authentication implementation status
-  13. DEPLOYMENT_SUCCESS.md - This document
+  2. docs/guides/QUICKSTART.md - 5-minute setup guide
+  3. docs/architecture/adr/ADR-001.md - Architecture decisions (formatted)
+  4. docs/architecture/adr/ADR-002.md - Missionary management and internal societies
+  5. docs/guides/BACKUP.md - Backup strategies and procedures
+  6. docs/architecture/PROJECT_STRUCTURE.md - Project organization
+  7. docs/guides/SETUP_CHECKLIST.md - Validation checklist
+  8. docs/reports/ENVIRONMENT_VALIDATION_REPORT.md - Full test results
+  9. docs/reports/DATABASE_MODELING_REPORT.md - Database implementation status
+  10. docs/architecture/DATABASE_SCHEMA.md - Table and relationship documentation
+  11. docs/reports/BACKEND_IMPLEMENTATION_REPORT.md - Backend implementation status
+  12. docs/reports/AUTH_IMPLEMENTATION_COMPLETE.md - Authentication implementation status
+  13. docs/reports/DEPLOYMENT_SUCCESS.md - This document
 
 ---
 
@@ -232,18 +232,18 @@ ChurchManagementProject/
 
 ### Documentation
 - [x] README.md
-- [x] QUICKSTART.md
-- [x] ADR-001.md (formatted)
-- [x] ADR-002.md
-- [x] BACKUP.md
-- [x] PROJECT_STRUCTURE.md
-- [x] SETUP_CHECKLIST.md
-- [x] ENVIRONMENT_VALIDATION_REPORT.md
-- [x] DATABASE_MODELING_REPORT.md
-- [x] DATABASE_SCHEMA.md
-- [x] BACKEND_IMPLEMENTATION_REPORT.md
-- [x] AUTH_IMPLEMENTATION_COMPLETE.md
-- [x] DEPLOYMENT_SUCCESS.md
+- [x] docs/guides/QUICKSTART.md
+- [x] docs/architecture/adr/ADR-001.md (formatted)
+- [x] docs/architecture/adr/ADR-002.md
+- [x] docs/guides/BACKUP.md
+- [x] docs/architecture/PROJECT_STRUCTURE.md
+- [x] docs/guides/SETUP_CHECKLIST.md
+- [x] docs/reports/ENVIRONMENT_VALIDATION_REPORT.md
+- [x] docs/reports/DATABASE_MODELING_REPORT.md
+- [x] docs/architecture/DATABASE_SCHEMA.md
+- [x] docs/reports/BACKEND_IMPLEMENTATION_REPORT.md
+- [x] docs/reports/AUTH_IMPLEMENTATION_COMPLETE.md
+- [x] docs/reports/DEPLOYMENT_SUCCESS.md
 
 ### Security
 - [x] .env not versioned
@@ -383,20 +383,20 @@ All health checks: PASSING
 ### Documentation
 All documentation is in the project root:
 ```bash
-ls -1 *.md
+git ls-files "*.md"
 # README.md
-# QUICKSTART.md
-# ADR-001.md
-# ADR-002.md
-# BACKUP.md
-# PROJECT_STRUCTURE.md
-# SETUP_CHECKLIST.md
-# ENVIRONMENT_VALIDATION_REPORT.md
-# DATABASE_MODELING_REPORT.md
-# DATABASE_SCHEMA.md
-# BACKEND_IMPLEMENTATION_REPORT.md
-# AUTH_IMPLEMENTATION_COMPLETE.md
-# DEPLOYMENT_SUCCESS.md
+# docs/guides/QUICKSTART.md
+# docs/architecture/adr/ADR-001.md
+# docs/architecture/adr/ADR-002.md
+# docs/guides/BACKUP.md
+# docs/architecture/PROJECT_STRUCTURE.md
+# docs/guides/SETUP_CHECKLIST.md
+# docs/reports/ENVIRONMENT_VALIDATION_REPORT.md
+# docs/reports/DATABASE_MODELING_REPORT.md
+# docs/architecture/DATABASE_SCHEMA.md
+# docs/reports/BACKEND_IMPLEMENTATION_REPORT.md
+# docs/reports/AUTH_IMPLEMENTATION_COMPLETE.md
+# docs/reports/DEPLOYMENT_SUCCESS.md
 ```
 
 ### Commands Reference
@@ -499,12 +499,12 @@ make db-shell    # Access PostgreSQL
 The infrastructure is operational and ready for continued development. The database and the initial backend modules have been implemented and validated; governance, events, schedules, missions, internal societies and the frontend remain the next development milestones.
 
 For any questions or issues, refer to:
-1. **QUICKSTART.md** for immediate needs
-2. **ENVIRONMENT_VALIDATION_REPORT.md** for detailed test results
-3. **ADR-001.md** for architectural decisions
-4. **ADR-002.md** for missionary and internal societies decisions
-5. **BACKEND_IMPLEMENTATION_REPORT.md** for backend implementation status
-6. **BACKUP.md** for backup procedures
+1. **docs/guides/QUICKSTART.md** for immediate needs
+2. **docs/reports/ENVIRONMENT_VALIDATION_REPORT.md** for detailed test results
+3. **docs/architecture/adr/ADR-001.md** for architectural decisions
+4. **docs/architecture/adr/ADR-002.md** for missionary and internal societies decisions
+5. **docs/reports/BACKEND_IMPLEMENTATION_REPORT.md** for backend implementation status
+6. **docs/guides/BACKUP.md** for backup procedures
 
 **Happy coding! 🚀**
 

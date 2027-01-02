@@ -162,10 +162,10 @@ Acesse http://localhost:3001
 ## 📝 Documentação
 
 - [ ] `README.md` lido
-- [ ] `QUICKSTART.md` seguido
-- [ ] `ADR-001.md` revisado (entender arquitetura)
-- [ ] `BACKUP.md` lido (procedimentos de backup)
-- [ ] `PROJECT_STRUCTURE.md` revisado (estrutura do projeto)
+- [ ] `docs/guides/QUICKSTART.md` seguido
+- [ ] `docs/architecture/adr/ADR-001.md` revisado (entender arquitetura)
+- [ ] `docs/guides/BACKUP.md` lido (procedimentos de backup)
+- [ ] `docs/architecture/PROJECT_STRUCTURE.md` revisado (estrutura do projeto)
 
 ## 🧪 Testes de Integração
 

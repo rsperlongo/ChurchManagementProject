@@ -298,7 +298,7 @@ GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA core TO church_admin;
 
 ## 🎓 Próximos Passos
 
-1. **Explorar o ADR-001**: Leia [ADR-001.md](./ADR-001.md) para entender a arquitetura
+1. **Explorar o ADR-001**: Leia [ADR-001.md](../architecture/adr/ADR-001.md) para entender a arquitetura
 2. **Modelar o Banco**: Criar o schema detalhado das tabelas
 3. **Implementar Backend**: Escolher framework (Node.js, Python, etc)
 4. **Implementar Frontend**: Escolher framework (React, Vue, etc)

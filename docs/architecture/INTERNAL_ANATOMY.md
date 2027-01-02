@@ -1,4 +1,4 @@
-#Regras de Ouro de Comunicação entre Módulos
+# Regras de Ouro de Comunicação entre Módulos
 1. Para impedir que o monólito degenere em um Big Ball of Mud (código espaguete):
 
 2. Encapsulamento via contracts/: Nenhum módulo pode importar repositórios ou entidades internas de outro módulo. Se o módulo ebd precisa verificar a escala de um professor, ele injeta apenas SchedulingFacade exposto em src/modules/scheduling/contracts/.
@@ -13,7 +13,7 @@
 
 6. Fronteiras de Linting (ESLint): Configure eslint-plugin-boundaries (ou Nx Module Boundaries) para que o build falhe automaticamente caso qualquer arquivo importe diretamente de ../outro-modulo/domain ou ../outro-modulo/infrastructure.
 
-#Anatomia Interna de Cada Módulo (Clean Architecture + DDD)
+# Anatomia Interna de Cada Módulo (Clean Architecture + DDD)
 Cada diretório dentro de src/modules/<contexto> segue uma estrutura em camadas concêntricas, onde as dependências apontam sempre para o centro (domain/):
 
 src/

@@ -1,3 +1,6 @@
+# Esquema de referência
+
+```sql
 -- ============================================================================
 -- SCHEMA: CORE (Membresia e Cadastros Base)
 -- ============================================================================
@@ -1131,3 +1134,4 @@ COMMENT ON TABLE schedules.sunday_school_attendance IS 'Registro de frequência 
 -- Adicionar comentário na auditoria
 INSERT INTO audit.audit_log (table_name, operation, new_data)
 VALUES ('schema_migrations', 'INSERT', '{"version": "001", "description": "Initial schema creation"}');
+```
