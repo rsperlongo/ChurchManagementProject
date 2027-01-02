@@ -12,10 +12,8 @@ ChurchManagementProject/
 ├── docker-compose.yml          # Orquestração de containers Docker
 ├── Makefile                    # Comandos úteis automatizados
 ├── README.md                   # Documentação principal
-├── QUICKSTART.md               # Guia de início rápido
-├── BACKUP.md                   # Guia de backup e recuperação
-├── PROJECT_STRUCTURE.md        # Este arquivo
-├── ADR-001.md                  # Architecture Decision Record #001
+├── docs/                       # Arquitetura, guias e relatórios
+├── specs/                      # Especificações, planos e tarefas
 │
 ├── backups/                    # Backups do banco de dados
 │   └── .gitkeep
@@ -98,10 +96,10 @@ ChurchManagementProject/
 | Arquivo | Propósito |
 |---------|-----------|
 | `README.md` | Documentação principal do projeto |
-| `QUICKSTART.md` | Guia de início rápido (5 minutos para começar) |
-| `BACKUP.md` | Estratégias e procedimentos de backup |
-| `PROJECT_STRUCTURE.md` | Estrutura de diretórios (este arquivo) |
-| `ADR-001.md` | Decisões arquiteturais |
+| `docs/guides/QUICKSTART.md` | Guia de início rápido (5 minutos para começar) |
+| `docs/guides/BACKUP.md` | Estratégias e procedimentos de backup |
+| `docs/architecture/PROJECT_STRUCTURE.md` | Estrutura de diretórios (este arquivo) |
+| `docs/architecture/adr/ADR-001.md` | Decisões arquiteturais |
 
 ### Scripts
 
@@ -204,7 +202,7 @@ church_management (database)
 
 ### Nomenclatura de Arquivos
 
-- **Markdown**: UPPERCASE para docs importantes (`README.md`, `QUICKSTART.md`)
+- **Markdown**: Consulte specs/README.md para funcionalidades e docs/README.md para referências (`README.md`, `docs/guides/QUICKSTART.md`)
 - **Configuração**: lowercase com hífen (`docker-compose.yml`)
 - **Scripts**: lowercase com underscores (`backup.sh`)
 
@@ -261,7 +259,7 @@ make down
 make backup
 
 # Automático (via cron)
-# Ver BACKUP.md para configuração
+# Ver docs/guides/BACKUP.md para configuração
 ```
 
 ### 3. Deploy

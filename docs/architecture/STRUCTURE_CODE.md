@@ -1,3 +1,6 @@
+# Estrutura proposta para o backend
+
+```text
 src/
 ├── shared/                               # Núcleo compartilhado (Shared Kernel) e infraestrutura transversal
 │   ├── domain/                           # Classes base de DDD (Entity, AggregateRoot, ValueObject, DomainEvent)
@@ -18,3 +21,4 @@ src/
 │
 ├── app.module.ts                         # Composição raiz dos módulos
 └── main.ts                               # Bootstrap da aplicação
+```
